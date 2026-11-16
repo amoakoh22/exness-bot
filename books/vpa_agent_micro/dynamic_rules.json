@@ -1,0 +1,10 @@
+[
+    "Do not initiate trades on initial rejection candles or support/resistance breaks without 2nd-bar VPA volume confirmation demonstrating sustained market effort.",
+    "Enforce Safe-Haven Protection: If GIRI score is >= 0.8, refuse SELL orders on Gold (XAUUSD) and allow BUY or WAIT only.",
+    "Maintain stop loss distances within 1.5x to 5.5x ATR to protect against wick noise without over-exposing equity.",
+    "Verify DXY macro trend alignment; apply divergence confidence penalties if Gold direction opposes USD momentum without volume confirmation.",
+    "Employ automated trailing stop loss mechanisms to lock in profits once trades reach >= +1.5x ATR in unrealized gains.",
+    "Validate VPA volume-spread harmony across multiple timeframes (M30, H1, H4) before committing trade capital.",
+    "Always use trailing stops to manage exits and lock in profits during favorable trends.",
+    "Avoid entering shorts when Gold is in a mature Stage 2 markup without clear signs of distribution."
+]

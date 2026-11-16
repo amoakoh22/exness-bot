@@ -1,0 +1,20 @@
+AFTER (books integrated) ALL signals n= 9074 PF=0.865 wr=0.387 exp=$-0.104 | IS n= 3998 PF=0.836 | OOS n= 5076 PF=0.889
+AFTER (books integrated) PORTFOLIO(max2,1/sym) n= 6561 PF=0.853 wr=0.381 exp=$-0.116 | IS n= 2953 PF=0.820 | OOS n= 3608 PF=0.882
+AFTER (books integrated) per-pattern changed: n= 3168 PF=0.913 wr=0.361 exp=$-0.075 | IS n= 1415 PF=0.874 | OOS n= 1753 PF=0.945
+   absorb                     n= 1357 PF=0.815 wr=0.394 exp=$-0.112 | IS n=  628 PF=0.769 | OOS n=  729 PF=0.857
+   brk_test                   n=  985 PF=0.808 wr=0.388 exp=$-0.148 | IS n=  421 PF=0.812 | OOS n=  564 PF=0.805
+   c_stop_seq                 n=  218 PF=0.879 wr=0.394 exp=$-0.112 | IS n=   92 PF=0.627 | OOS n=  126 PF=1.125
+   climax                     n=   22 PF=1.073 wr=0.455 exp=$+0.067 | IS n=   12 PF=0.607 | OOS n=   10 PF=1.977
+   effort2                    n=   10 PF=1.231 wr=0.500 exp=$+0.214 | IS n=    5 PF=1.661 | OOS n=    5 PF=0.926
+   exhaust                    n= 1814 PF=0.859 wr=0.331 exp=$-0.113 | IS n=  774 PF=0.805 | OOS n= 1040 PF=0.902
+   no_demand                  n=  382 PF=1.261 wr=0.513 exp=$+0.120 | IS n=  173 PF=1.183 | OOS n=  209 PF=1.336
+   no_supply                  n=  524 PF=0.788 wr=0.397 exp=$-0.120 | IS n=  223 PF=0.754 | OOS n=  301 PF=0.815
+   shakeout                   n=  289 PF=1.011 wr=0.436 exp=$+0.009 | IS n=  132 PF=0.885 | OOS n=  157 PF=1.127
+   stopping                   n= 1504 PF=0.795 wr=0.385 exp=$-0.179 | IS n=  641 PF=0.779 | OOS n=  863 PF=0.807
+   test                       n=  248 PF=0.992 wr=0.444 exp=$-0.005 | IS n=   95 PF=0.816 | OOS n=  153 PF=1.119
+   upthrust                   n=  906 PF=0.841 wr=0.398 exp=$-0.131 | IS n=  402 PF=0.840 | OOS n=  504 PF=0.842
+   valid_break                n=  658 PF=0.945 wr=0.371 exp=$-0.054 | IS n=  313 PF=1.021 | OOS n=  345 PF=0.879
+   vcp                        n=  157 PF=1.149 wr=0.459 exp=$+0.134 | IS n=   87 PF=1.197 | OOS n=   70 PF=1.091
+BEFORE (pre-books) ALL signals n=17951 PF=0.829 wr=0.366 exp=$-0.128 | IS n= 7830 PF=0.821 | OOS n=10121 PF=0.834
+BEFORE (pre-books) PORTFOLIO(max2,1/sym) n=12067 PF=0.809 wr=0.356 exp=$-0.147 | IS n= 5232 PF=0.818 | OOS n= 6835 PF=0.801
+BEFORE (pre-books) per-pattern changed: n=    0 PF=nan wr=nan exp=$+nan | IS n=    0 PF=nan | OOS n=    0 PF=nan

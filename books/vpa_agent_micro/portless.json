@@ -1,0 +1,13 @@
+{
+  "name": "vpa-agent",
+  "proxy": {
+    "port": 1355,
+    "tls": false
+  },
+  "routes": {
+    "vpa-agent": "http://127.0.0.1:8008",
+    "vpa-frontend": "http://127.0.0.1:8008",
+    "vpa-backend": "http://127.0.0.1:8008",
+    "vpa": "http://127.0.0.1:8008"
+  }
+}

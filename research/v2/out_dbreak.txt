@@ -1,0 +1,10 @@
+dbreak configs 96 | IS PF>1.2: 0 | OOS PF>1.2: 0 | both: 0
+   fam                                                                   params  is_n  is_pf  is_exp  is_symspos  oos_n  oos_pf  oos_exp  oos_dd  oos_net
+dbreak {"first_h": 7, "last_h": 12, "slp": 18, "R": 2.5, "trend": ["sma", 200]}  5167  0.927  -0.076           2   3721   0.946   -0.050  265.67  -186.79
+dbreak {"first_h": 7, "last_h": 16, "slp": 18, "R": 2.5, "trend": ["sma", 200]}  6362  0.926  -0.074           2   4575   0.928   -0.064  364.92  -294.27
+dbreak        {"first_h": 7, "last_h": 12, "slp": 18, "R": null, "trend": null} 10466  0.919  -0.089           1   6689   0.944   -0.055  574.86  -370.26
+dbreak         {"first_h": 7, "last_h": 12, "slp": 18, "R": 2.5, "trend": null} 10466  0.916  -0.089           1   6689   0.917   -0.078  578.58  -522.98
+dbreak {"first_h": 7, "last_h": 16, "slp": 15, "R": 2.5, "trend": ["sma", 200]}  6745  0.914  -0.077           3   4957   0.873   -0.105  540.63  -520.24
+dbreak {"first_h": 7, "last_h": 12, "slp": 15, "R": 2.5, "trend": ["sma", 200]}  5475  0.913  -0.081           3   4020   0.898   -0.087  376.21  -348.04
+dbreak         {"first_h": 7, "last_h": 16, "slp": 18, "R": 2.5, "trend": null} 12663  0.912  -0.091           0   8116   0.888   -0.104  899.25  -841.45
+dbreak        {"first_h": 7, "last_h": 12, "slp": 15, "R": null, "trend": null} 11104  0.912  -0.088           2   7249   0.897   -0.094  788.78  -680.99

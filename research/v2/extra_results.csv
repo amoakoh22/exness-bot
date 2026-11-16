@@ -1,0 +1,52 @@
+test,is_n,is_pf,oos_n,oos_pf,oos_exp,oos_dd,avg_risk
+cap-stop trend sma50 hold2d R=None,19717,0.892,13659,0.901,-0.142,2067.48,2.0
+cap-stop trend sma50 hold2d R=3,19717,0.917,13659,0.899,-0.136,1925.29,2.0
+cap-stop trend sma50 hold5d R=None,19737,0.886,13659,0.903,-0.153,2433.34,2.0
+cap-stop trend sma50 hold5d R=3,19737,0.925,13659,0.911,-0.126,1800.36,2.0
+cap-stop trend sma50 hold10d R=None,19737,0.851,13659,0.851,-0.249,4126.97,2.0
+cap-stop trend sma50 hold10d R=3,19737,0.924,13659,0.907,-0.133,1903.5,2.0
+cap-stop trend sma200 hold2d R=None,18342,0.948,13660,0.873,-0.181,2652.52,2.0
+cap-stop trend sma200 hold2d R=3,18342,0.945,13660,0.896,-0.14,2011.59,2.0
+cap-stop trend sma200 hold5d R=None,18362,0.949,13660,0.88,-0.19,3483.8,2.0
+cap-stop trend sma200 hold5d R=3,18362,0.948,13660,0.908,-0.131,1942.82,2.0
+cap-stop trend sma200 hold10d R=None,18362,0.906,13660,0.851,-0.248,4937.58,2.0
+cap-stop trend sma200 hold10d R=3,18362,0.948,13660,0.906,-0.135,1997.2,2.0
+cap-stop trend tsmom60 hold2d R=None,19613,0.895,13659,0.872,-0.183,2691.76,2.0
+cap-stop trend tsmom60 hold2d R=3,19613,0.902,13659,0.876,-0.169,2362.56,2.0
+cap-stop trend tsmom60 hold5d R=None,19633,0.907,13659,0.865,-0.214,3437.02,2.0
+cap-stop trend tsmom60 hold5d R=3,19633,0.908,13659,0.883,-0.168,2351.66,2.0
+cap-stop trend tsmom60 hold10d R=None,19633,0.87,13659,0.838,-0.271,4726.82,2.0
+cap-stop trend tsmom60 hold10d R=3,19633,0.907,13659,0.88,-0.174,2436.58,2.0
+cap-stop trend donch20 hold2d R=None,14535,0.897,10401,0.906,-0.135,1547.88,2.0
+cap-stop trend donch20 hold2d R=3,14535,0.914,10401,0.887,-0.153,1745.81,2.0
+cap-stop trend donch20 hold5d R=None,14550,0.902,10401,0.89,-0.174,2272.16,2.0
+cap-stop trend donch20 hold5d R=3,14550,0.925,10401,0.897,-0.147,1724.25,2.0
+cap-stop trend donch20 hold10d R=None,14550,0.876,10401,0.843,-0.262,3608.18,2.0
+cap-stop trend donch20 hold10d R=3,14550,0.924,10401,0.89,-0.159,1855.77,2.0
+cap-stop trend donch55 hold2d R=None,13613,0.876,10071,0.857,-0.205,2102.57,2.0
+cap-stop trend donch55 hold2d R=3,13613,0.886,10071,0.887,-0.152,1603.03,2.0
+cap-stop trend donch55 hold5d R=None,13627,0.899,10071,0.844,-0.248,2779.02,2.0
+cap-stop trend donch55 hold5d R=3,13627,0.904,10071,0.896,-0.149,1575.05,2.0
+cap-stop trend donch55 hold10d R=None,13627,0.866,10071,0.816,-0.309,3875.5,2.0
+cap-stop trend donch55 hold10d R=3,13627,0.905,10071,0.892,-0.156,1645.05,2.0
+UNCAPPED trend sma50 1.0xATR R2 hold5,19737,0.898,13659,0.911,-0.318,4987.6,7.62
+UNCAPPED trend sma50 2.0xATR RNone hold10,19737,0.846,13659,0.887,-0.62,10131.04,15.11
+UNCAPPED trend sma50 1.5xATR R3 hold10,19737,0.866,13659,0.888,-0.582,9294.39,11.36
+UNCAPPED trend sma200 1.0xATR R2 hold5,18362,0.941,13660,0.904,-0.34,6477.51,7.53
+UNCAPPED trend sma200 2.0xATR RNone hold10,18362,0.903,13660,0.856,-0.8,15658.25,14.93
+UNCAPPED trend sma200 1.5xATR R3 hold10,18362,0.924,13660,0.879,-0.63,13706.0,11.23
+UNCAPPED trend tsmom60 1.0xATR R2 hold5,19633,0.922,13659,0.9,-0.355,6192.6,7.61
+UNCAPPED trend tsmom60 2.0xATR RNone hold10,19633,0.884,13659,0.871,-0.711,12462.16,15.09
+UNCAPPED trend tsmom60 1.5xATR R3 hold10,19633,0.9,13659,0.886,-0.593,11280.02,11.35
+UNCAPPED trend donch55 1.0xATR R2 hold5,13627,0.923,10071,0.85,-0.551,6085.8,7.7
+UNCAPPED trend donch55 2.0xATR RNone hold10,13627,0.903,10071,0.818,-1.032,12142.66,15.27
+UNCAPPED trend donch55 1.5xATR R3 hold10,13627,0.909,10071,0.823,-0.949,10864.7,11.48
+USD-basket TSMOM20 filter + sma50 cap-stop hold2 RNone,9168,0.898,6867,0.895,-0.15,1072.69,2.0
+USD-basket TSMOM20 filter + sma50 cap-stop hold5 RNone,9179,0.864,6867,0.887,-0.176,1636.34,2.0
+USD-basket TSMOM20 filter + sma50 cap-stop hold5 R3,9179,0.951,6867,0.926,-0.105,754.52,2.0
+USD-basket TSMOM60 filter + sma50 cap-stop hold2 RNone,8899,0.877,6333,0.83,-0.249,1762.65,2.0
+USD-basket TSMOM60 filter + sma50 cap-stop hold5 RNone,8907,0.859,6333,0.836,-0.262,2167.77,2.0
+USD-basket TSMOM60 filter + sma50 cap-stop hold5 R3,8907,0.926,6333,0.848,-0.22,1446.18,2.0
+USD-basket TSMOM120 filter + sma50 cap-stop hold2 RNone,7701,0.893,5435,0.804,-0.286,1753.85,2.0
+USD-basket TSMOM120 filter + sma50 cap-stop hold5 RNone,7709,0.883,5435,0.801,-0.318,2278.55,2.0
+USD-basket TSMOM120 filter + sma50 cap-stop hold5 R3,7709,0.938,5435,0.858,-0.205,1232.69,2.0

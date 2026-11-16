@@ -1,0 +1,31 @@
+== ALL signals (no concurrency limit), full 2018-2026
+ALL                          n=10000 PF=0.848 wr=0.388 exp=$-0.119 net=$-1185.2 expR=-0.088 dd=$1194.1
+IN-SAMPLE <2022-02           n= 4380 PF=0.828 wr=0.381 exp=$-0.136 net=$-596.4 expR=-0.109 dd=$616.1
+OUT-OF-SAMPLE >=2022-02      n= 5620 PF=0.864 wr=0.394 exp=$-0.105 net=$-588.8 expR=-0.071 dd=$590.5
+== by pattern
+absorb                       n= 1357 PF=0.815 wr=0.394 exp=$-0.112 net=$-152.5 expR=-0.118 dd=$161.6
+climax                       n=   90 PF=0.738 wr=0.367 exp=$-0.267 net=$-24.1 expR=-0.150 dd=$39.7
+no_demand                    n=  874 PF=1.124 wr=0.482 exp=$+0.059 net=$+51.2 expR=+0.086 dd=$31.6
+no_supply                    n=  524 PF=0.788 wr=0.397 exp=$-0.120 net=$-62.7 expR=-0.127 dd=$73.1
+shakeout                     n= 1091 PF=0.728 wr=0.369 exp=$-0.246 net=$-268.2 expR=-0.172 dd=$271.2
+stopping                     n= 1504 PF=0.795 wr=0.385 exp=$-0.179 net=$-269.2 expR=-0.125 dd=$271.4
+test                         n=  248 PF=0.992 wr=0.444 exp=$-0.005 net=$-1.3 expR=-0.004 dd=$22.7
+upthrust                     n=  906 PF=0.841 wr=0.398 exp=$-0.131 net=$-118.8 expR=-0.095 dd=$134.2
+valid_break                  n= 3406 PF=0.886 wr=0.363 exp=$-0.100 net=$-339.6 expR=-0.075 dd=$390.9
+== by symbol
+AUDUSD                       n= 1466 PF=0.865 wr=0.398 exp=$-0.106 net=$-155.0 expR=-0.071 dd=$175.2
+EURJPY                       n=  950 PF=0.830 wr=0.377 exp=$-0.138 net=$-131.5 expR=-0.100 dd=$150.8
+EURUSD                       n= 1276 PF=0.926 wr=0.411 exp=$-0.058 net=$-73.5 expR=-0.037 dd=$95.3
+GBPJPY                       n=  673 PF=0.938 wr=0.415 exp=$-0.051 net=$-34.2 expR=+0.002 dd=$59.0
+GBPUSD                       n= 1104 PF=0.791 wr=0.370 exp=$-0.179 net=$-197.8 expR=-0.141 dd=$211.7
+NZDUSD                       n= 1551 PF=0.801 wr=0.381 exp=$-0.156 net=$-241.4 expR=-0.116 dd=$242.9
+USDCAD                       n= 1372 PF=0.822 wr=0.378 exp=$-0.122 net=$-167.5 expR=-0.110 dd=$181.8
+USDJPY                       n= 1460 PF=0.884 wr=0.391 exp=$-0.087 net=$-126.9 expR=-0.075 dd=$157.9
+XAUUSD                       n=  148 PF=0.605 wr=0.331 exp=$-0.388 net=$-57.4 expR=-0.258 dd=$60.1
+== portfolio (max 2 open, 1/symbol)
+PORTFOLIO                    n= 7455 PF=0.865 wr=0.389 exp=$-0.105 net=$-785.0 expR=-0.081 dd=$799.0
+PORTFOLIO OOS                n= 4212 PF=0.869 wr=0.394 exp=$-0.102 net=$-427.7 expR=-0.069 dd=$430.7
+== CONTROL: volume shuffled (same price geometry, random volume)
+shuffled seed1               n=19099 PF=0.804 wr=0.383 exp=$-0.142 net=$-2711.9 expR=-0.120 dd=$2722.2
+shuffled seed2               n=19155 PF=0.813 wr=0.386 exp=$-0.135 net=$-2579.4 expR=-0.115 dd=$2599.5
+shuffled seed3               n=18985 PF=0.815 wr=0.386 exp=$-0.133 net=$-2529.3 expR=-0.113 dd=$2533.1

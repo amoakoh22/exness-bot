@@ -1,0 +1,50 @@
+# Secrets and credentials — never commit
+.env
+.env.*
+!.env.example
+*secret*
+*secrets*
+*credential*
+*credentials*
+accounts_config.json
+*cookie*
+*cookies*
+*.pem
+*.p12
+*.key
+id_rsa
+id_rsa.*
+*.kdbx
+
+# Python / Node
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+node_modules/
+.pytest_cache/
+.mypy_cache/
+
+# Local / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Binaries and installers (also typically >50MB)
+*.exe
+*.whl
+*.pkl
+*.xwd
+
+# Do not add packed duplicates or book binaries
+*.tar.gz
+fxaicontext/
+VPA_Agent_Micro.zip
+
+# Notes: Git cannot gitignore "files >50MB" by size. Do not add any file over 50MB.
+# Large research dumps (stopfix trade CSVs, v2 tick data, trailing CSVs) were left out of this tree.

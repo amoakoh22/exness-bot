@@ -1,0 +1,83 @@
+{
+    "last_update": "2026-08-03 15:31:55",
+    "decision_data": {
+        "market_structure": {
+            "weinstein_stage": "Stage 4 \u2013 Markdown",
+            "market_phase": "Declining Phase"
+        },
+        "vpa_analysis": {
+            "matured_candle": "Topping + Topping Pattern (Bearish)",
+            "arrow_signals": "Green arrows (Bullish) \u2013 Weak & Unconfirmed",
+            "volume_analysis": "Disharmony at Resistance",
+            "dxy_correlation": "Bearish for Gold",
+            "sr_proximity": "Closer to Support",
+            "vcp_status": "No classic VCP signature"
+        },
+        "consensus_scorecard": {
+            "technical_alignment": "SELL",
+            "fundamental_alignment": "SELL",
+            "divergence_detected": false,
+            "confidence_adjustment": 0
+        },
+        "macro_theme": "Gold is in a Stage 4 markdown with a strengthening USD, creating a bearish environment for Gold.",
+        "decision": "WAIT",
+        "confidence": 75,
+        "suggested_sl_price": null,
+        "suggested_tp_price": null,
+        "reason_for_sl": null,
+        "story": "Gold is currently in a Stage 4 markdown with a bearish trend on both H4 and H1 timeframes. The VPA analysis shows disharmony at resistance and a lack of strong bullish signals. The USD is strengthening, which is bearish for Gold. However, the current market state is neutral-to-bearish bias, and there is no immediate micro trigger for a short trade. We are waiting for either a breakout below support or a failed bounce into resistance with strong selling effort.",
+        "news_context": "The market is currently neutral to mixed with no high-impact events scheduled for the rest of the day. There are some geopolitical and infrastructure risks, but they are not severe enough to significantly impact the trading decision.",
+        "giri_score": 0.35,
+        "active_events": [
+            {
+                "layer": "tradeRoutes",
+                "severity": 0.53,
+                "description": "Panama Canal daily transit slots reduced due to severe regional drought conditions.",
+                "location": "Panama Canal Zone",
+                "contribution": 0.106
+            },
+            {
+                "layer": "outages",
+                "severity": 0.5,
+                "description": "Major cyber-security incident causing regional electricity grid failures.",
+                "location": "Western Europe",
+                "contribution": 0.1
+            },
+            {
+                "layer": "waterways",
+                "severity": 0.72,
+                "description": "Suez Canal maritime bottleneck congestion due to regional geopolitical escalation.",
+                "location": "Suez Canal / Red Sea chokepoint",
+                "contribution": 0.144
+            }
+        ],
+        "bloomberg_news": {
+            "breaking_news": "STOCK MARKET TODAY: NASDAQ LEADS LOW, S&P 500 HIGHER AS BIG TECH GAINS OIL PRICES EA",
+            "central_banks_mentioned": [],
+            "speaker": "Jonathan Ferro & Lisa Abramowicz",
+            "tickers": [
+                "US10Y: 4.12% (+2.4 bps)",
+                "DXY INDEX: 104.25 (+0.18%)",
+                "XAU/USD GOLD: $2,415.50 (Bullish)",
+                "BRENT CRUDE: $82.40 (-0.45%)",
+                "S&P 500"
+            ],
+            "sentiment": "Neutral to Mixed"
+        },
+        "audio_transcript": "[Yahoo Finance] Analyst Report: Robinhood Markets Inc",
+        "audio_mode": "LIVE",
+        "rolling_news_digest": "--- Rolling OCR News Timeline (Last 15m) ---\n[15:30:51] OCR Headline: STOCK MARKET TODAY: NASDAQ LEADS LOW, S&P 500 HIGHER AS BIG TECH GAINS OIL PRICES EA (Sentiment: Neutral to Mixed)\n\n--- Rolling Audio Transcripts (Last 15m) ---\n[15:30:51] Speech Segment: [Yahoo Finance] Analyst Report: Robinhood Markets Inc",
+        "combined_news_sentiment_score": 0.0,
+        "combined_news_sentiment_label": "Neutral",
+        "provider_used": "Vision: BEDROCK | Text: MISTRAL",
+        "model_used": "Vision: us.anthropic.claude-haiku-4-5-20251001-v1:0 | Text: mistral/mistral-medium-2505",
+        "token_usage": {
+            "prompt_tokens": 16277,
+            "completion_tokens": 3586,
+            "total_tokens": 19863,
+            "cached_prompt_tokens": 0
+        }
+    },
+    "current_position": null,
+    "system_mode": "HUNTER"
+}

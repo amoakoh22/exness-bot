@@ -1,0 +1,10 @@
+asiafade configs 54 | IS PF>1.2: 7 | OOS PF>1.2: 4 | both: 4
+     fam                                                              params  is_n  is_pf  is_exp  is_symspos  oos_n  oos_pf  oos_exp  oos_dd  oos_net
+asiafade  {"bbk": 2.5, "slp": 8, "tpmode": "R", "R": 1.5, "hours": [22, 23]}   303  1.470   0.182           9    183   1.223    0.086   10.05    15.69
+asiafade  {"bbk": 2.5, "slp": 8, "tpmode": "R", "R": 1.0, "hours": [22, 23]}   303  1.458   0.143           9    183   1.166    0.053    8.47     9.78
+asiafade {"bbk": 2.5, "slp": 18, "tpmode": "R", "R": 1.5, "hours": [22, 23]}   285  1.434   0.335          10    160   1.257    0.173   15.54    27.65
+asiafade {"bbk": 2.5, "slp": 12, "tpmode": "R", "R": 1.5, "hours": [22, 23]}   302  1.392   0.223           9    183   0.929   -0.043   28.82    -7.85
+asiafade  {"bbk": 2.0, "slp": 8, "tpmode": "R", "R": 1.0, "hours": [22, 23]}   978  1.347   0.113          10    599   1.247    0.076   13.16    45.35
+asiafade  {"bbk": 2.0, "slp": 8, "tpmode": "R", "R": 1.5, "hours": [22, 23]}   978  1.302   0.123           9    599   1.238    0.089   17.50    53.07
+asiafade {"bbk": 2.5, "slp": 12, "tpmode": "R", "R": 1.0, "hours": [22, 23]}   302  1.286   0.143           8    183   1.047    0.024   17.00     4.31
+asiafade {"bbk": 2.5, "slp": 18, "tpmode": "R", "R": 1.0, "hours": [22, 23]}   285  1.200   0.143           5    160   1.060    0.039   15.47     6.23

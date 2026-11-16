@@ -1,0 +1,70 @@
+== OLD 9 patterns
+OLD ALL                n= 10000 PF=0.848 wr=0.388 exp=$-0.119 | IS n= 4380 PF=0.828 | OOS n= 5620 PF=0.864
+== NEW 10 Samuel patterns
+SAM ALL                n= 48004 PF=0.742 wr=0.374 exp=$-0.173 | IS n=22667 PF=0.736 | OOS n=25337 PF=0.748
+== COMBINED
+COMBINED               n= 58004 PF=0.763 wr=0.376 exp=$-0.164 | IS n=27047 PF=0.753 | OOS n=30957 PF=0.772
+== by pattern
+absorb                 n=  1357 PF=0.815 wr=0.394 exp=$-0.112 | IS n=  628 PF=0.769 | OOS n=  729 PF=0.857
+brk_test               n=   985 PF=0.808 wr=0.388 exp=$-0.148 | IS n=  421 PF=0.812 | OOS n=  564 PF=0.805
+climax                 n=    90 PF=0.738 wr=0.367 exp=$-0.267 | IS n=   41 PF=0.515 | OOS n=   49 PF=0.977
+climax1                n=   682 PF=0.710 wr=0.364 exp=$-0.234 | IS n=  303 PF=0.716 | OOS n=  379 PF=0.706
+effort2                n=    84 PF=0.943 wr=0.417 exp=$-0.056 | IS n=   43 PF=1.595 | OOS n=   41 PF=0.504
+exhaust                n=  6668 PF=0.780 wr=0.391 exp=$-0.130 | IS n= 2834 PF=0.746 | OOS n= 3834 PF=0.808
+no_demand              n=   874 PF=1.124 wr=0.482 exp=$+0.059 | IS n=  365 PF=0.965 | OOS n=  509 PF=1.268
+no_supply              n=   524 PF=0.788 wr=0.397 exp=$-0.120 | IS n=  223 PF=0.754 | OOS n=  301 PF=0.815
+shakeout               n=  1091 PF=0.728 wr=0.369 exp=$-0.246 | IS n=  485 PF=0.740 | OOS n=  606 PF=0.718
+star                   n=   748 PF=0.709 wr=0.357 exp=$-0.249 | IS n=  329 PF=0.694 | OOS n=  419 PF=0.720
+stopping               n=  1504 PF=0.795 wr=0.385 exp=$-0.179 | IS n=  641 PF=0.779 | OOS n=  863 PF=0.807
+stopseq                n=  1025 PF=0.772 wr=0.375 exp=$-0.190 | IS n=  478 PF=0.808 | OOS n=  547 PF=0.742
+test                   n=   248 PF=0.992 wr=0.444 exp=$-0.005 | IS n=   95 PF=0.816 | OOS n=  153 PF=1.119
+toptop                 n=  5502 PF=0.744 wr=0.369 exp=$-0.199 | IS n= 2646 PF=0.714 | OOS n= 2856 PF=0.772
+trap                   n= 28883 PF=0.720 wr=0.369 exp=$-0.180 | IS n=14134 PF=0.718 | OOS n=14749 PF=0.722
+upthrust               n=   906 PF=0.841 wr=0.398 exp=$-0.131 | IS n=  402 PF=0.840 | OOS n=  504 PF=0.842
+valid_break            n=  3406 PF=0.886 wr=0.363 exp=$-0.100 | IS n= 1500 PF=0.893 | OOS n= 1906 PF=0.880
+vcp                    n=   706 PF=0.842 wr=0.385 exp=$-0.157 | IS n=  344 PF=1.053 | OOS n=  362 PF=0.672
+weak                   n=  2721 PF=0.810 wr=0.390 exp=$-0.124 | IS n= 1135 PF=0.775 | OOS n= 1586 PF=0.837
+== by symbol (SAM patterns only)
+AUDUSD                 n=  5481 PF=0.759 wr=0.382 exp=$-0.165 | IS n= 2447 PF=0.793 | OOS n= 3034 PF=0.732
+EURJPY                 n=  5150 PF=0.771 wr=0.375 exp=$-0.143 | IS n= 2464 PF=0.758 | OOS n= 2686 PF=0.784
+EURUSD                 n=  6837 PF=0.804 wr=0.397 exp=$-0.133 | IS n= 3261 PF=0.814 | OOS n= 3576 PF=0.796
+GBPJPY                 n=  4772 PF=0.735 wr=0.359 exp=$-0.178 | IS n= 2227 PF=0.705 | OOS n= 2545 PF=0.766
+GBPUSD                 n=  6673 PF=0.746 wr=0.378 exp=$-0.185 | IS n= 3065 PF=0.728 | OOS n= 3608 PF=0.762
+NZDUSD                 n=  5202 PF=0.737 wr=0.375 exp=$-0.181 | IS n= 2322 PF=0.753 | OOS n= 2880 PF=0.725
+USDCAD                 n=  6842 PF=0.770 wr=0.379 exp=$-0.129 | IS n= 3187 PF=0.769 | OOS n= 3655 PF=0.771
+USDJPY                 n=  5214 PF=0.753 wr=0.375 exp=$-0.152 | IS n= 2485 PF=0.740 | OOS n= 2729 PF=0.766
+XAUUSD                 n=  1833 PF=0.433 wr=0.257 exp=$-0.575 | IS n= 1209 PF=0.459 | OOS n=  624 PF=0.387
+== by symbol (combined)
+AUDUSD                 n=  6947 PF=0.784 wr=0.386 exp=$-0.153 | IS n= 3064 PF=0.812 | OOS n= 3883 PF=0.762
+EURJPY                 n=  6100 PF=0.782 wr=0.375 exp=$-0.142 | IS n= 2932 PF=0.750 | OOS n= 3168 PF=0.817
+EURUSD                 n=  8113 PF=0.826 wr=0.399 exp=$-0.121 | IS n= 3792 PF=0.837 | OOS n= 4321 PF=0.816
+GBPJPY                 n=  5445 PF=0.765 wr=0.366 exp=$-0.162 | IS n= 2524 PF=0.735 | OOS n= 2921 PF=0.795
+GBPUSD                 n=  7777 PF=0.753 wr=0.377 exp=$-0.184 | IS n= 3504 PF=0.738 | OOS n= 4273 PF=0.766
+NZDUSD                 n=  6753 PF=0.753 wr=0.377 exp=$-0.175 | IS n= 2995 PF=0.766 | OOS n= 3758 PF=0.744
+USDCAD                 n=  8214 PF=0.780 wr=0.379 exp=$-0.128 | IS n= 3743 PF=0.786 | OOS n= 4471 PF=0.776
+USDJPY                 n=  6674 PF=0.787 wr=0.378 exp=$-0.138 | IS n= 3176 PF=0.747 | OOS n= 3498 PF=0.825
+XAUUSD                 n=  1981 PF=0.446 wr=0.262 exp=$-0.561 | IS n= 1317 PF=0.476 | OOS n=  664 PF=0.392
+-- gate=None R=default
+ old                   n= 10000 PF=0.848 wr=0.388 exp=$-0.119 | IS n= 4380 PF=0.828 | OOS n= 5620 PF=0.864
+ sam                   n= 48004 PF=0.742 wr=0.374 exp=$-0.173 | IS n=22667 PF=0.736 | OOS n=25337 PF=0.748
+-- gate=None R=2.0
+ old                   n= 10000 PF=0.857 wr=0.339 exp=$-0.120 | IS n= 4380 PF=0.838 | OOS n= 5620 PF=0.872
+ sam                   n= 48004 PF=0.775 wr=0.320 exp=$-0.164 | IS n=22667 PF=0.768 | OOS n=25337 PF=0.782
+-- gate=trend R=default
+ old                   n=  6555 PF=0.883 wr=0.389 exp=$-0.094 | IS n= 2888 PF=0.888 | OOS n= 3667 PF=0.878
+ sam                   n= 24565 PF=0.754 wr=0.377 exp=$-0.166 | IS n=11643 PF=0.762 | OOS n=12922 PF=0.747
+-- gate=trend R=2.0
+ old                   n=  6555 PF=0.889 wr=0.345 exp=$-0.095 | IS n= 2888 PF=0.912 | OOS n= 3667 PF=0.871
+ sam                   n= 24565 PF=0.791 wr=0.324 exp=$-0.154 | IS n=11643 PF=0.796 | OOS n=12922 PF=0.786
+-- gate=stage R=default
+ old                   n=  4857 PF=0.866 wr=0.382 exp=$-0.109 | IS n= 2104 PF=0.875 | OOS n= 2753 PF=0.860
+ sam                   n= 19285 PF=0.741 wr=0.373 exp=$-0.176 | IS n= 8961 PF=0.751 | OOS n=10324 PF=0.732
+-- gate=stage R=2.0
+ old                   n=  4857 PF=0.874 wr=0.341 exp=$-0.110 | IS n= 2104 PF=0.898 | OOS n= 2753 PF=0.855
+ sam                   n= 19285 PF=0.778 wr=0.321 exp=$-0.164 | IS n= 8961 PF=0.787 | OOS n=10324 PF=0.769
+-- gate=stage_trend R=default
+ old                   n=  4728 PF=0.875 wr=0.383 exp=$-0.102 | IS n= 2051 PF=0.878 | OOS n= 2677 PF=0.873
+ sam                   n= 17806 PF=0.751 wr=0.376 exp=$-0.169 | IS n= 8224 PF=0.766 | OOS n= 9582 PF=0.738
+-- gate=stage_trend R=2.0
+ old                   n=  4728 PF=0.884 wr=0.343 exp=$-0.100 | IS n= 2051 PF=0.906 | OOS n= 2677 PF=0.867
+ sam                   n= 17806 PF=0.790 wr=0.324 exp=$-0.155 | IS n= 8224 PF=0.806 | OOS n= 9582 PF=0.776

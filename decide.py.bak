@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Boom multi-factor decision stack: Technical + Fundamentals (news) + Sentiment.
+No broker API, no trading. Prints TAKE/SKIP lines for the routine."""
+import json, datetime as dt, urllib.request, warnings
+warnings.filterwarnings('ignore')
+import yfinance as yf
+src = open('/workspace/scan_multi.py').read().split('all_sigs = []')[0]
+exec(src)  # SY, scan(), mk(), clip_sl_tp(), get() from scan_multi playbooks
+
+NOW = dt.datetime.now(dt.timezone.utc)
+CCY = lambda s: ('XAU', 'USD') if s == 'XAUUSD' else (s[:3], s[3:])
+
+# ---------- FUNDAMENTALS: ForexFactory weekly calendar (faireconomy JSON mirror)
+def calendar():
+    try:
+        req = urllib.request.Request('https://nfs.faireconomy.media/ff_calendar_thisweek.json',
+                                     headers={'User-Agent': 'Mozilla/5.0'})
+        ev = json.load(urllib.request.urlopen(req, timeout=15))
+        out = []
+        for e in ev:
+            t = dt.datetime.fromisoformat(e['date']).astimezone(dt.timezone.utc)
+            out.append((t, e['country'], e['impact'], e['title']))
+        return out, 'forexfactory(faireconomy json)'
+    except Exception as ex:
+        return None, f'calendar_unavailable:{ex}'
+EV, NEWS_SRC = calendar()
+
+def fund_check(sym, win=30):
+    if EV is None:
+        return True, 'calendar unavailable (not blocking)'
+    cs = set(CCY(sym)) | ({'USD'} if sym == 'XAUUSD' else set())
+    for t, c, imp, title in EV:
+        if imp == 'High' and c in cs and abs((t - NOW).total_seconds()) <= win * 60:
+            return False, f'{c} {title} @{t:%H:%M}Z'
+    nxt = sorted([(t, c, title) for t, c, imp, title in EV if imp == 'High' and c in cs and t > NOW])
+    return True, (f'next high: {nxt[0][1]} {nxt[0][2]} @{nxt[0][0]:%a %H:%M}Z' if nxt else 'no high-impact ahead')
+
+# ---------- SENTIMENT: DXY/UUP, VIX, gold, SPY, EURUSD 1h/1d changes
+def chg(tk, bars=24):
+    try:
+        d = yf.download(tk, interval='1h', period='10d', progress=False, auto_adjust=False)
+        c = d['Close'].dropna().squeeze()
+        return float(c.iloc[-1] / c.iloc[-1 - min(bars, len(c) - 1)] - 1) * 100, float(c.iloc[-1])
+    except Exception:
+        return None, None
+
+def sentiment():
+    dxy, _ = chg('DX-Y.NYB')
+    if dxy is None: dxy, _ = chg('UUP')
+    vixc, vix = chg('^VIX')
+    spy, _ = chg('SPY')
+    gold, _ = chg('GC=F')
+    eur, _ = chg('EURUSD=X')
+    usd = (dxy or 0) - (eur or 0) * 0.6
+    risk = (spy or 0) - (vixc or 0) / 10 + (-(vix - 20) / 10 if vix else 0)
+    r = {'dxy_24h%': dxy, 'vix': vix, 'vix_24h%': vixc, 'spy_24h%': spy, 'gold_24h%': gold, 'eur_24h%': eur}
+    r = {k: (round(v, 2) if v is not None else None) for k, v in r.items()}
+    r['usd'] = 'usd_strong' if usd > 0.15 else 'usd_weak' if usd < -0.15 else 'usd_neutral'
+    r['risk'] = 'risk_on' if risk > 0.3 else 'risk_off' if risk < -0.3 else 'risk_neutral'
+    return r
+SENT = sentiment()
+
+def sent_align(sym, side):
+    """+1 aligned, -1 conflict, 0 neutral. Long USD = buy USDxxx / sell xxxUSD."""
+    b, q = CCY(sym)
+    s = 0
+    u = SENT['usd']
+    if u != 'usd_neutral' and 'USD' in (b, q):
+        long_usd = (b == 'USD') == (side == 'BUY')
+        s += 1 if long_usd == (u == 'usd_strong') else -1
+    rk = SENT['risk']
+    if rk != 'risk_neutral':
+        # risk-on: long AUD/NZD/GBP vs JPY/USD; short JPY, gold. risk-off: reverse
+        riskc = {'AUD': 1, 'NZD': 1, 'GBP': .5, 'EUR': .5, 'CAD': .5, 'USD': -.5, 'JPY': -1, 'XAU': -1}
+        exp = riskc.get(b, 0) - riskc.get(q, 0)
+        if side == 'SELL': exp = -exp
+        if abs(exp) >= .5:
+            s += 1 if (exp > 0) == (rk == 'risk_on') else -1
+    return s
+
+# ---------- TECHNICAL extras: 126h momentum (adapted from quantjourney FX momentum)
+def tech_score(r, mom):
+    base = {'breakout': 3, 'impulse': 2, 'trend_pullback': 2, 'mean_revert': 1}[r['play']]
+    if mom is not None and ((mom > 0) == (r['sig'] == 'BUY')): base += 1
+    if 40 <= r['rsi'] <= 60: base += 0.5
+    return base
+
+cands, moms = [], {}
+for s, (ts, pip) in SY.items():
+    try:
+        sigs = scan(s, ts, pip)
+        d = get(ts); c = d.Close
+        moms[s] = float(c.iloc[-1] / c.iloc[-127] - 1) if len(c) > 127 else None
+        cands += sigs
+    except Exception as e:
+        print('ERR', s, e)
+
+import json as _json, os as _os
+try: LW=_json.load(open('/workspace/research/learn_weights.json')) if _os.path.exists('/workspace/research/learn_weights.json') else {}
+except Exception: LW={}
+def learn_adj(play, sym):
+    pa=LW.get('play',{}).get(play,{}).get('score_adj',0.0); sa_=LW.get('sym',{}).get(sym,{}).get('score_adj',0.0)
+    return pa, sa_, pa+0.5*sa_
+rows = []
+for r in cands:
+    fok, fev = fund_check(r['sym'])
+    sa = sent_align(r['sym'], r['sig'])
+    ts_ = tech_score(r, moms.get(r['sym']))
+    reason = []
+    if abs(r['px'] - r['sl']) < 0.25 * r['atr']: reason.append('SL<0.25ATR noise')
+    if r['risk'] > 2.0: reason.append('risk>$2')
+    if not fok: reason.append('high-impact news ' + fev)
+    if sa <= -2 or (sa == -1 and ts_ < 3): reason.append('sentiment conflict')
+    total = ts_ + sa * 1.5
+    _pa,_sa,_la = learn_adj(r['play'], r['sym'])
+    total += _la
+    print('LEARN_ADJ', r['sym'], r['play'], f'play={_pa:+} sym={_sa:+} total_adj={_la:+}')
+    rows.append(dict(sym=r['sym'], play=r['play'], sig=r['sig'], px=float(r['px']), sl=float(r['sl']), tp=float(r['tp']),
+                     risk=r['risk'], tech_score=ts_, fund_ok=fok, event=fev,
+                     sent_align='yes' if sa > 0 else 'no' if sa < 0 else 'neutral',
+                     score=round(total, 2), decision='SKIP' if reason else 'TAKE',
+                     reason='; '.join(reason) or r['note']))
+
+rows.sort(key=lambda x: -x['score'])
+seen, takes = set(), 0
+for x in rows:
+    if x['decision'] == 'TAKE':
+        if x['sym'] in seen or takes >= 2:
+            x['decision'] = 'SKIP'; x['reason'] = 'lower-ranked (dup symbol or 2-slot cap)'
+        else:
+            seen.add(x['sym']); takes += 1
+
+print('UTC', NOW.strftime('%Y-%m-%d %H:%M'), '| NEWS_SRC', NEWS_SRC)
+print('SENTIMENT', SENT)
+for x in rows:
+    print(x['decision'] + ':', x)
+print('---')
+print(f'TAKE {takes}' if takes else 'NO TRADE')

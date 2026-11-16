@@ -1,0 +1,8 @@
+test,is_pf,oos_n,oos_pf,oos_exp
+random direction 08UTC SL15 TP15 (costs),0.784,12163,0.761,-0.172
+random direction 08UTC SL15 TP15 (ZERO cost),0.945,13305,0.964,-0.024
+"lorb best-IS ZERO cost {'last_h': 11, 'slmode': 'range', 'R': 1.5, 'exit_h': 20, 'trend': ('tsmom', 20)}",1.136,902,0.967,-0.025
+"dtrend best-IS ZERO cost {'kind': 'sma', 'N': 20, 'entry_h': 7, 'slp': 18, 'R': None, 'hold': 2}",1.08,11638,1.024,0.029
+"dbreak best-IS ZERO cost {'first_h': 7, 'last_h': 12, 'slp': 18, 'R': 2.5, 'trend': ('sma', 200)}",1.037,3846,1.051,0.046
+"dmr best-IS ZERO cost {'lo': 5, 'regime': 0, 'slp': 18, 'R': None, 'hold': 3}",1.08,2539,1.006,0.008
+"asiafade best-IS ZERO cost {'bbk': 2.0, 'slp': 8, 'tpmode': 'mid', 'R': 1.0, 'hours': (22, 23)}",1.372,599,1.189,0.09

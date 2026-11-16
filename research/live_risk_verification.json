@@ -1,0 +1,337 @@
+{
+  "verified_at": "2026-11-05 21:54:49 Africa/Accra (GMT)",
+  "standardized_20pip_stop": [
+    {
+      "sym": "USDJPY",
+      "price": 157.71400451660156,
+      "bar_time_Accra": "2026-11-05 21:00:00+00:00",
+      "old_usd_per_pip": 0.06340591015141818,
+      "correct_usd_per_pip": 0.06340591015141818,
+      "old_20pip_risk": 1.2681182030282916,
+      "new_20pip_risk_including_2pip_spread": 1.394930023331128
+    },
+    {
+      "sym": "EURJPY",
+      "price": 176.89599609375,
+      "bar_time_Accra": "2026-11-05 21:00:00+00:00",
+      "old_usd_per_pip": 0.05653039198637529,
+      "correct_usd_per_pip": 0.06340591015141818,
+      "old_20pip_risk": 1.1306078397274415,
+      "new_20pip_risk_including_2pip_spread": 1.394930023331128
+    },
+    {
+      "sym": "GBPJPY",
+      "price": 212.0780029296875,
+      "bar_time_Accra": "2026-11-05 21:00:00+00:00",
+      "old_usd_per_pip": 0.047152462121757194,
+      "correct_usd_per_pip": 0.06340591015141818,
+      "old_20pip_risk": 0.9430492424350903,
+      "new_20pip_risk_including_2pip_spread": 1.394930023331128
+    },
+    {
+      "sym": "USDCAD",
+      "price": 1.401900053024292,
+      "bar_time_Accra": "2026-11-05 21:00:00+00:00",
+      "old_usd_per_pip": 0.1,
+      "correct_usd_per_pip": 0.07133176133653175,
+      "old_20pip_risk": 2.0000000000000018,
+      "new_20pip_risk_including_2pip_spread": 1.5692987494036998
+    }
+  ],
+  "current_playbook_proposals": [
+    {
+      "version": "before",
+      "sym": "EURJPY",
+      "play": "breakout",
+      "side": "SELL",
+      "technical_sl": 177.0635077427673,
+      "px": 176.89599609375,
+      "risk_estimate": 1.1889346769936064,
+      "emitted": {
+        "sym": "EURJPY",
+        "play": "breakout",
+        "sig": "SELL",
+        "px": 176.896,
+        "sl": 177.06351,
+        "tp": 176.59448,
+        "rsi": 28.5,
+        "atr": 0.22335,
+        "risk": 0.95,
+        "note": "broke 20h low 176.99600"
+      }
+    },
+    {
+      "version": "before",
+      "sym": "EURJPY",
+      "play": "mean_revert",
+      "side": "BUY",
+      "technical_sl": 176.71731700146486,
+      "px": 176.89599609375,
+      "risk_estimate": 1.2597428674396698,
+      "emitted": {
+        "sym": "EURJPY",
+        "play": "mean_revert",
+        "sig": "BUY",
+        "px": 176.896,
+        "sl": 176.71732,
+        "tp": 177.43891,
+        "rsi": 28.5,
+        "atr": 0.22335,
+        "risk": 1.01,
+        "note": "RSI 28 stretched below EMA20"
+      }
+    },
+    {
+      "version": "before",
+      "sym": "GBPJPY",
+      "play": "breakout",
+      "side": "SELL",
+      "technical_sl": 212.31324959267184,
+      "px": 212.0780029296875,
+      "risk_estimate": 1.6184146979634235,
+      "emitted": {
+        "sym": "GBPJPY",
+        "play": "breakout",
+        "sig": "SELL",
+        "px": 212.078,
+        "sl": 212.31325,
+        "tp": 211.65456,
+        "rsi": 29.7,
+        "atr": 0.31366,
+        "risk": 1.11,
+        "note": "broke 20h low 212.16400"
+      }
+    },
+    {
+      "version": "before",
+      "sym": "GBPJPY",
+      "play": "mean_revert",
+      "side": "BUY",
+      "technical_sl": 211.82707315583755,
+      "px": 212.0780029296875,
+      "risk_estimate": 1.7178548898073787,
+      "emitted": {
+        "sym": "GBPJPY",
+        "play": "mean_revert",
+        "sig": "BUY",
+        "px": 212.078,
+        "sl": 211.82707,
+        "tp": 212.77594,
+        "rsi": 29.7,
+        "atr": 0.31366,
+        "risk": 1.18,
+        "note": "RSI 30 stretched below EMA20"
+      }
+    },
+    {
+      "version": "before",
+      "sym": "GBPJPY",
+      "play": "impulse",
+      "side": "SELL",
+      "technical_sl": 212.29756648180623,
+      "px": 212.0780029296875,
+      "risk_estimate": 1.5189745061194684,
+      "emitted": {
+        "sym": "GBPJPY",
+        "play": "impulse",
+        "sig": "SELL",
+        "px": 212.078,
+        "sl": 212.29757,
+        "tp": 211.7267,
+        "rsi": 29.7,
+        "atr": 0.31366,
+        "risk": 1.04,
+        "note": "ATR expanding down"
+      }
+    },
+    {
+      "version": "before",
+      "sym": "USDCAD",
+      "play": "breakout",
+      "side": "BUY",
+      "technical_sl": 1.4005479964572345,
+      "px": 1.401900053024292,
+      "risk_estimate": 1.1071092862214256,
+      "emitted": {
+        "sym": "USDCAD",
+        "play": "breakout",
+        "sig": "BUY",
+        "px": 1.4019,
+        "sl": 1.40055,
+        "tp": 1.40433,
+        "rsi": 71.3,
+        "atr": 0.0018,
+        "risk": 1.35,
+        "note": "broke 20h high 1.40140"
+      }
+    },
+    {
+      "version": "before",
+      "sym": "USDCAD",
+      "play": "mean_revert",
+      "side": "SELL",
+      "technical_sl": 1.4033422466958199,
+      "px": 1.401900053024292,
+      "risk_estimate": 1.171405670457888,
+      "emitted": {
+        "sym": "USDCAD",
+        "play": "mean_revert",
+        "sig": "SELL",
+        "px": 1.4019,
+        "sl": 1.40334,
+        "tp": 1.39812,
+        "rsi": 71.3,
+        "atr": 0.0018,
+        "risk": 1.44,
+        "note": "RSI 71 stretched above EMA20"
+      }
+    },
+    {
+      "version": "after",
+      "sym": "EURJPY",
+      "play": "breakout",
+      "side": "SELL",
+      "technical_sl": 177.0635077427673,
+      "px": 176.89599609375,
+      "risk_estimate": 1.1889346769936064,
+      "emitted": {
+        "sym": "EURJPY",
+        "play": "breakout",
+        "sig": "SELL",
+        "px": 176.896,
+        "sl": 177.06351,
+        "tp": 176.59448,
+        "rsi": 28.5,
+        "atr": 0.22335,
+        "risk": 1.19,
+        "note": "broke 20h low 176.99600"
+      }
+    },
+    {
+      "version": "after",
+      "sym": "EURJPY",
+      "play": "mean_revert",
+      "side": "BUY",
+      "technical_sl": 176.71731700146486,
+      "px": 176.89599609375,
+      "risk_estimate": 1.2597428674396698,
+      "emitted": {
+        "sym": "EURJPY",
+        "play": "mean_revert",
+        "sig": "BUY",
+        "px": 176.896,
+        "sl": 176.71732,
+        "tp": 177.43891,
+        "rsi": 28.5,
+        "atr": 0.22335,
+        "risk": 1.26,
+        "note": "RSI 28 stretched below EMA20"
+      }
+    },
+    {
+      "version": "after",
+      "sym": "GBPJPY",
+      "play": "breakout",
+      "side": "SELL",
+      "technical_sl": 212.31324959267184,
+      "px": 212.0780029296875,
+      "risk_estimate": 1.6184146979634235,
+      "emitted": {
+        "sym": "GBPJPY",
+        "play": "breakout",
+        "sig": "SELL",
+        "px": 212.078,
+        "sl": 212.31325,
+        "tp": 211.65456,
+        "rsi": 29.7,
+        "atr": 0.31366,
+        "risk": 1.62,
+        "note": "broke 20h low 212.16400"
+      }
+    },
+    {
+      "version": "after",
+      "sym": "GBPJPY",
+      "play": "mean_revert",
+      "side": "BUY",
+      "technical_sl": 211.82707315583755,
+      "px": 212.0780029296875,
+      "risk_estimate": 1.7178548898073787,
+      "emitted": {
+        "sym": "GBPJPY",
+        "play": "mean_revert",
+        "sig": "BUY",
+        "px": 212.078,
+        "sl": 211.82707,
+        "tp": 212.77594,
+        "rsi": 29.7,
+        "atr": 0.31366,
+        "risk": 1.72,
+        "note": "RSI 30 stretched below EMA20"
+      }
+    },
+    {
+      "version": "after",
+      "sym": "GBPJPY",
+      "play": "impulse",
+      "side": "SELL",
+      "technical_sl": 212.29756648180623,
+      "px": 212.0780029296875,
+      "risk_estimate": 1.5189745061194684,
+      "emitted": {
+        "sym": "GBPJPY",
+        "play": "impulse",
+        "sig": "SELL",
+        "px": 212.078,
+        "sl": 212.29757,
+        "tp": 211.7267,
+        "rsi": 29.7,
+        "atr": 0.31366,
+        "risk": 1.52,
+        "note": "ATR expanding down"
+      }
+    },
+    {
+      "version": "after",
+      "sym": "USDCAD",
+      "play": "breakout",
+      "side": "BUY",
+      "technical_sl": 1.4005479964572345,
+      "px": 1.401900053024292,
+      "risk_estimate": 1.1071092862214256,
+      "emitted": {
+        "sym": "USDCAD",
+        "play": "breakout",
+        "sig": "BUY",
+        "px": 1.4019,
+        "sl": 1.40055,
+        "tp": 1.40433,
+        "rsi": 71.3,
+        "atr": 0.0018,
+        "risk": 1.11,
+        "note": "broke 20h high 1.40140"
+      }
+    },
+    {
+      "version": "after",
+      "sym": "USDCAD",
+      "play": "mean_revert",
+      "side": "SELL",
+      "technical_sl": 1.4033422466958199,
+      "px": 1.401900053024292,
+      "risk_estimate": 1.171405670457888,
+      "emitted": {
+        "sym": "USDCAD",
+        "play": "mean_revert",
+        "sig": "SELL",
+        "px": 1.4019,
+        "sl": 1.40334,
+        "tp": 1.39812,
+        "rsi": 71.3,
+        "atr": 0.0018,
+        "risk": 1.17,
+        "note": "RSI 71 stretched above EMA20"
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+LEARN_ADJ EURUSD trend_pullback play=-1.0 sym=+0.0 total_adj=-1.0
+LEARN_ADJ GBPUSD breakout play=+0.0 sym=-1.5 total_adj=-0.75
+LEARN_ADJ AUDUSD breakout play=+0.0 sym=+1.0 total_adj=+0.5
+LEARN_ADJ AUDUSD mean_revert play=+0.0 sym=+1.0 total_adj=+0.5
+LEARN_ADJ AUDUSD impulse play=+1.0 sym=+1.0 total_adj=+1.5
+LEARN_ADJ NZDUSD breakout play=+0.0 sym=+0.0 total_adj=+0.0
+LEARN_ADJ NZDUSD mean_revert play=+0.0 sym=+0.0 total_adj=+0.0
+LEARN_ADJ USDCAD breakout play=+0.0 sym=+0.0 total_adj=+0.0
+LEARN_ADJ USDCAD mean_revert play=+0.0 sym=+0.0 total_adj=+0.0
+LEARN_ADJ EURJPY breakout play=+0.0 sym=+0.0 total_adj=+0.0
+LEARN_ADJ EURJPY mean_revert play=+0.0 sym=+0.0 total_adj=+0.0
+LEARN_ADJ GBPJPY breakout play=+0.0 sym=+0.0 total_adj=+0.0
+LEARN_ADJ GBPJPY mean_revert play=+0.0 sym=+0.0 total_adj=+0.0
+LEARN_ADJ GBPJPY impulse play=+1.0 sym=+0.0 total_adj=+1.0
+UTC 2026-11-05 21:54 | NEWS_SRC forexfactory(faireconomy json)
+SENTIMENT {'dxy_24h%': 0.07, 'vix': 28.15, 'vix_24h%': 55.78, 'spy_24h%': -3.34, 'gold_24h%': 0.55, 'eur_24h%': -0.11, 'usd': 'usd_neutral', 'risk': 'risk_off'}
+TAKE: {'sym': 'AUDUSD', 'play': 'breakout', 'sig': 'SELL', 'px': 0.69295, 'sl': 0.69376, 'tp': 0.6915, 'risk': 1.01, 'tech_score': 4, 'fund_ok': True, 'event': 'next high: USD Average Hourly Earnings m/m @Fri 13:30Z', 'sent_align': 'yes', 'score': 6.0, 'decision': 'TAKE', 'reason': 'broke 20h low 0.69353'}
+SKIP: {'sym': 'AUDUSD', 'play': 'impulse', 'sig': 'SELL', 'px': 0.69295, 'sl': 0.69375, 'tp': 0.69167, 'risk': 1.0, 'tech_score': 3, 'fund_ok': True, 'event': 'next high: USD Average Hourly Earnings m/m @Fri 13:30Z', 'sent_align': 'yes', 'score': 6.0, 'decision': 'SKIP', 'reason': 'lower-ranked (dup symbol or 2-slot cap)'}
+TAKE: {'sym': 'NZDUSD', 'play': 'breakout', 'sig': 'SELL', 'px': 0.55944, 'sl': 0.56024, 'tp': 0.558, 'risk': 1.0, 'tech_score': 4, 'fund_ok': True, 'event': 'next high: USD Average Hourly Earnings m/m @Fri 13:30Z', 'sent_align': 'yes', 'score': 5.5, 'decision': 'TAKE', 'reason': 'broke 20h low 0.55975'}
+SKIP: {'sym': 'USDCAD', 'play': 'breakout', 'sig': 'BUY', 'px': 1.4018, 'sl': 1.40045, 'tp': 1.40423, 'risk': 1.11, 'tech_score': 4, 'fund_ok': True, 'event': 'next high: CAD Employment Change @Fri 13:30Z', 'sent_align': 'yes', 'score': 5.5, 'decision': 'SKIP', 'reason': 'lower-ranked (dup symbol or 2-slot cap)'}
+SKIP: {'sym': 'EURJPY', 'play': 'breakout', 'sig': 'SELL', 'px': 176.89, 'sl': 177.05751, 'tp': 176.58848, 'risk': 1.19, 'tech_score': 3, 'fund_ok': True, 'event': 'next high: JPY BOJ Gov Ueda Speaks @Fri 16:00Z', 'sent_align': 'yes', 'score': 4.5, 'decision': 'SKIP', 'reason': 'lower-ranked (dup symbol or 2-slot cap)'}
+SKIP: {'sym': 'GBPJPY', 'play': 'breakout', 'sig': 'SELL', 'px': 212.08, 'sl': 212.31525, 'tp': 211.65656, 'risk': 1.62, 'tech_score': 3, 'fund_ok': True, 'event': 'next high: JPY BOJ Gov Ueda Speaks @Fri 16:00Z', 'sent_align': 'yes', 'score': 4.5, 'decision': 'SKIP', 'reason': 'lower-ranked (dup symbol or 2-slot cap)'}
+SKIP: {'sym': 'GBPJPY', 'play': 'impulse', 'sig': 'SELL', 'px': 212.08, 'sl': 212.29957, 'tp': 211.7287, 'risk': 1.52, 'tech_score': 2, 'fund_ok': True, 'event': 'next high: JPY BOJ Gov Ueda Speaks @Fri 16:00Z', 'sent_align': 'yes', 'score': 4.5, 'decision': 'SKIP', 'reason': 'lower-ranked (dup symbol or 2-slot cap)'}
+SKIP: {'sym': 'GBPUSD', 'play': 'breakout', 'sig': 'SELL', 'px': 1.34485, 'sl': 1.34596, 'tp': 1.34284, 'risk': 1.31, 'tech_score': 3.5, 'fund_ok': True, 'event': 'next high: USD Average Hourly Earnings m/m @Fri 13:30Z', 'sent_align': 'yes', 'score': 4.25, 'decision': 'SKIP', 'reason': 'lower-ranked (dup symbol or 2-slot cap)'}
+SKIP: {'sym': 'EURUSD', 'play': 'trend_pullback', 'sig': 'SELL', 'px': 1.12196, 'sl': 1.12327, 'tp': 1.11999, 'risk': 1.51, 'tech_score': 2.5, 'fund_ok': True, 'event': 'next high: USD Average Hourly Earnings m/m @Fri 13:30Z', 'sent_align': 'yes', 'score': 3.0, 'decision': 'SKIP', 'reason': 'lower-ranked (dup symbol or 2-slot cap)'}
+SKIP: {'sym': 'EURJPY', 'play': 'mean_revert', 'sig': 'BUY', 'px': 176.89, 'sl': 176.71132, 'tp': 177.43834, 'risk': 1.26, 'tech_score': 2, 'fund_ok': True, 'event': 'next high: JPY BOJ Gov Ueda Speaks @Fri 16:00Z', 'sent_align': 'no', 'score': 0.5, 'decision': 'SKIP', 'reason': 'sentiment conflict'}
+SKIP: {'sym': 'GBPJPY', 'play': 'mean_revert', 'sig': 'BUY', 'px': 212.08, 'sl': 211.82907, 'tp': 212.77613, 'risk': 1.72, 'tech_score': 2, 'fund_ok': True, 'event': 'next high: JPY BOJ Gov Ueda Speaks @Fri 16:00Z', 'sent_align': 'no', 'score': 0.5, 'decision': 'SKIP', 'reason': 'sentiment conflict'}
+SKIP: {'sym': 'AUDUSD', 'play': 'mean_revert', 'sig': 'BUY', 'px': 0.69295, 'sl': 0.69195, 'tp': 0.69773, 'risk': 1.2, 'tech_score': 1, 'fund_ok': True, 'event': 'next high: USD Average Hourly Earnings m/m @Fri 13:30Z', 'sent_align': 'no', 'score': 0.0, 'decision': 'SKIP', 'reason': 'sentiment conflict'}
+SKIP: {'sym': 'NZDUSD', 'play': 'mean_revert', 'sig': 'BUY', 'px': 0.55944, 'sl': 0.55844, 'tp': 0.56192, 'risk': 1.2, 'tech_score': 1, 'fund_ok': True, 'event': 'next high: USD Average Hourly Earnings m/m @Fri 13:30Z', 'sent_align': 'no', 'score': -0.5, 'decision': 'SKIP', 'reason': 'sentiment conflict'}
+SKIP: {'sym': 'USDCAD', 'play': 'mean_revert', 'sig': 'SELL', 'px': 1.4018, 'sl': 1.40324, 'tp': 1.39811, 'risk': 1.17, 'tech_score': 1, 'fund_ok': True, 'event': 'next high: CAD Employment Change @Fri 13:30Z', 'sent_align': 'no', 'score': -0.5, 'decision': 'SKIP', 'reason': 'sentiment conflict'}
+---
+TAKE 2

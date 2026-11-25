@@ -1,0 +1,496 @@
+#!/usr/bin/env python3
+"""Autonomous 24/7 Exness Bot (Boom) runner for Windows MT5 desktop.
+
+Implements AGENTS.md + automations/boom-247-trading.md deterministically:
+- Attaches read/write to already-signed-in MT5 terminal (login 223914937; never hardcodes passwords)
+- Journals any newly closed positions from MT5 history -> trade_journal.jsonl + learn.py
+- Enforces $14 hard stop, max 2 open positions on different symbols, 0.01 lots, <= $2 risk
+- Runs decide.py -> place_levels.py pre-trade check -> order_send -> post-fill STOPFIX SL/TP modify
+- Sends ~07:10 Africa/Accra daily summary with balance reconciliation
+- Optional ntfy push when NTFY_TOPIC env var is set; otherwise QUIET on no-change runs.
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+import MetaTrader5 as mt5
+
+BOOM_ROOT = Path(os.environ.get("BOOM_ROOT") or Path(__file__).resolve().parent)
+RESEARCH = BOOM_ROOT / "research"
+LOGS = BOOM_ROOT / "logs"
+LOGS.mkdir(parents=True, exist_ok=True)
+
+EXPECTED_LOGIN = 223914937
+HARD_STOP_EQUITY = 14.0
+MAX_OPEN_SLOTS = 2
+LOTS = 0.01
+MAGIC = 223914937
+
+CANDIDATE_MT5_PATHS = [
+    os.environ.get("EXNESS_MT5_TERMINAL_PATH"),
+    r"C:\Program Files\MetaTrader 5 EXNESS\terminal64.exe",
+    r"C:\Program Files\MetaTrader 5\terminal64.exe",
+]
+
+
+def log(msg: str) -> None:
+    ts = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    line = f"[{ts}] {msg}"
+    print(line, flush=True)
+    with open(LOGS / "boom_runner.log", "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+
+
+def notify(title: str, body: str) -> None:
+    topic = os.environ.get("NTFY_TOPIC", "").strip()
+    if not topic or body.strip() == "QUIET":
+        return
+    try:
+        req = urllib.request.Request(
+            f"https://ntfy.sh/{topic}",
+            data=body.encode("utf-8"),
+            headers={"Title": title},
+            method="POST",
+        )
+        urllib.request.urlopen(req, timeout=10).read()
+    except Exception as ex:
+        log(f"NTFY_WARN: {ex}")
+
+
+def attach_mt5() -> bool:
+    for attempt in range(2):
+        if mt5.initialize():
+            info = mt5.account_info()
+            if info and info.login == EXPECTED_LOGIN:
+                return True
+        for p in CANDIDATE_MT5_PATHS:
+            if p and os.path.exists(p) and mt5.initialize(path=p):
+                info = mt5.account_info()
+                if info and info.login == EXPECTED_LOGIN:
+                    return True
+        mt5.shutdown()
+        if attempt == 0:
+            time.sleep(3)
+    return False
+
+
+def strip_suffix(sym: str) -> str:
+    return sym[:-1] if sym.endswith("m") and len(sym) > 4 else sym
+
+
+def resolve_broker_symbol(sym: str) -> str | None:
+    for candidate in (f"{sym}m", sym):
+        info = mt5.symbol_info(candidate)
+        if info is not None:
+            return candidate
+    return None
+
+
+def get_live_tick(broker_sym: str):
+    mt5.symbol_select(broker_sym, True)
+    t = mt5.symbol_info_tick(broker_sym)
+    if t and t.bid > 0 and t.ask > 0:
+        return t.bid, t.ask
+    time.sleep(1.5)
+    t = mt5.symbol_info_tick(broker_sym)
+    if t and t.bid > 0 and t.ask > 0:
+        return t.bid, t.ask
+    return None, None
+
+
+def load_json(path: Path, default):
+    if not path.exists():
+        return default
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return default
+
+
+def save_json(path: Path, data) -> None:
+    path.write_text(json.dumps(data, indent=1), encoding="utf-8")
+
+
+def sync_journal(dry_run: bool) -> list[str]:
+    jpath = RESEARCH / "trade_journal.jsonl"
+    opath = RESEARCH / "open_reasons.json"
+    open_reasons = load_json(opath, {})
+
+    existing_tickets = set()
+    rows = []
+    if jpath.exists():
+        for line in jpath.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                r = json.loads(line)
+                rows.append(r)
+                m = re.search(r"ticket\s+(\d+)", r.get("note", ""))
+                if m:
+                    existing_tickets.add(m.group(1))
+            except Exception:
+                pass
+
+    now = dt.datetime.now(dt.timezone.utc)
+    deals = mt5.history_deals_get(now - dt.timedelta(days=20), now) or []
+    by_pos = {}
+    for d in deals:
+        if d.position_id:
+            by_pos.setdefault(d.position_id, []).append(d)
+
+    closed_msgs = []
+    appended = 0
+    for pos_id, pdeals in sorted(by_pos.items(), key=lambda kv: max(x.time for x in kv[1])):
+        ins = [d for d in pdeals if d.entry == mt5.DEAL_ENTRY_IN]
+        outs = [d for d in pdeals if d.entry == mt5.DEAL_ENTRY_OUT]
+        if not ins or not outs:
+            continue
+        tid = str(pos_id)
+        if tid in existing_tickets:
+            continue
+        din, dout = ins[0], outs[-1]
+        sym = strip_suffix(dout.symbol)
+        side = "BUY" if din.type == mt5.DEAL_TYPE_BUY else "SELL"
+        pnl = round(sum(d.profit + d.swap + d.commission for d in pdeals), 2)
+        dup = any(
+            r.get("sym") == sym
+            and r.get("side") == side
+            and abs(float(r.get("open", 0)) - din.price) < 1e-4
+            and abs(float(r.get("pnl", 0)) - pnl) < 0.05
+            for r in rows
+        )
+        if dup:
+            continue
+
+        meta = open_reasons.get(tid, {})
+        play = meta.get("play", "unknown")
+        t_in = dt.datetime.fromtimestamp(din.time, tz=dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        t_out = dt.datetime.fromtimestamp(dout.time, tz=dt.timezone.utc).strftime("%Y-%m-%d %H:%M GMT")
+        orig_sl = meta.get("orig_sl") or meta.get("sl") or "?"
+        orig_tp = meta.get("orig_tp") or meta.get("tp") or "?"
+        res_str = "win" if pnl >= 0 else "loss"
+        note = f"ticket {tid} entry {t_in} orig SL {orig_sl} TP {orig_tp}; closed {t_out}"
+
+        if dry_run:
+            closed_msgs.append(f"WOULD_JOURNAL: {sym} {side} {play} open={din.price} close={dout.price} pnl={pnl:+.2f} {res_str}")
+        else:
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(BOOM_ROOT / "journal_append.py"),
+                    sym,
+                    side,
+                    play,
+                    str(din.price),
+                    str(dout.price),
+                    str(pnl),
+                    res_str,
+                    note,
+                ],
+                check=True,
+                cwd=str(BOOM_ROOT),
+            )
+            appended += 1
+            closed_msgs.append(f"CLOSE {sym} {side} {play} open={din.price} close={dout.price} pnl={pnl:+.2f} ({res_str})")
+
+    if appended > 0 and not dry_run:
+        log(f"Journaled {appended} new closed trade(s) and refreshed learn_weights.json")
+    return closed_msgs
+
+
+def maybe_daily_summary(now: dt.datetime, balance: float, equity: float, sent_line: str, dry_run: bool) -> str | None:
+    if now.hour != 7:
+        return None
+    state_path = RESEARCH / "daily_summary_state.json"
+    state = load_json(state_path, {})
+    today = now.strftime("%Y-%m-%d")
+    if state.get("last_date") == today:
+        return None
+
+    prev_bal = state.get("last_balance")
+    prev_ts = state.get("last_ts")
+    jpath = RESEARCH / "trade_journal.jsonl"
+    win_pnl = 0.0
+    win_count = 0
+    if prev_ts and jpath.exists():
+        for line in jpath.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                r = json.loads(line)
+                if r.get("ts", "") > prev_ts:
+                    win_pnl += float(r.get("pnl", 0))
+                    win_count += 1
+            except Exception:
+                pass
+
+    lw = load_json(RESEARCH / "learn_weights.json", {}).get("play", {})
+    ranked = sorted(lw.items(), key=lambda kv: kv[1].get("score_adj", 0), reverse=True)
+    best = f"{ranked[0][0]}({ranked[0][1].get('score_adj', 0):+})" if ranked else "n/a"
+    worst = f"{ranked[-1][0]}({ranked[-1][1].get('score_adj', 0):+})" if ranked else "n/a"
+
+    recon = ""
+    if prev_bal is not None:
+        expected = round(float(prev_bal) + win_pnl, 2)
+        recon = f"prev=${prev_bal:.2f} + pnl=${win_pnl:+.2f} = ${expected:.2f} (actual=${balance:.2f})"
+    else:
+        recon = f"bal=${balance:.2f} (initial baseline)"
+
+    summary = (
+        f"DAILY SUMMARY {now:%Y-%m-%d %H:%M} Africa/Accra (UTC+0)\n"
+        f"Balance: ${balance:.2f} | Equity: ${equity:.2f} | Window trades: {win_count}\n"
+        f"Reconcile: {recon}\n"
+        f"Playbooks: best={best}, worst={worst}\n"
+        f"{sent_line}"
+    )
+    if not dry_run:
+        save_json(state_path, {"last_date": today, "last_ts": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "last_balance": balance})
+    return summary
+
+
+def filling_mode_for(symbol_info) -> int:
+    fm = getattr(symbol_info, "filling_mode", 0)
+    if fm & 2:
+        return mt5.ORDER_FILLING_IOC
+    if fm & 1:
+        return mt5.ORDER_FILLING_FOK
+    return mt5.ORDER_FILLING_RETURN
+
+
+def execute_take(take: dict, dry_run: bool) -> str | None:
+    import place_levels
+
+    sym = take["sym"]
+    broker_sym = resolve_broker_symbol(sym)
+    if not broker_sym:
+        log(f"SKIP {sym}: broker symbol not found in MT5")
+        return None
+
+    bid, ask = get_live_tick(broker_sym)
+    if bid is None:
+        log(f"SKIP {sym} ({broker_sym}): no live tick")
+        return None
+
+    out, why = place_levels.levels(take, bid, ask)
+    if out is None or why:
+        log(f"ABORT {sym}: {'; '.join(why)}")
+        return None
+
+    if out["risk_usd"] > 2.0:
+        log(f"SKIP {sym}: risk ${out['risk_usd']:.2f} > $2.00")
+        return None
+
+    if dry_run:
+        return f"WOULD_OPEN {sym} ({broker_sym}) {out['side']} {out['play']} 0.01 ref={out['ref']} sl={out['sl']} tp={out['tp']} risk=${out['risk_usd']:.2f}"
+
+    sinfo = mt5.symbol_info(broker_sym)
+    if sinfo is None:
+        log(f"SKIP {sym}: symbol_info None")
+        return None
+
+    order_type = mt5.ORDER_TYPE_BUY if out["side"] == "BUY" else mt5.ORDER_TYPE_SELL
+    price = ask if out["side"] == "BUY" else bid
+    sl = float(out["sl"])
+    tp = float(out["tp"])
+
+    # Safety readback before submit
+    if LOTS != 0.01 or sl <= 0 or tp <= 0 or out["side"] not in ("BUY", "SELL"):
+        log(f"SAFETY_CANCEL {sym}: invalid order params lots={LOTS} side={out['side']} sl={sl} tp={tp}")
+        return None
+
+    req = {
+        "action": mt5.TRADE_ACTION_DEAL,
+        "symbol": broker_sym,
+        "volume": LOTS,
+        "type": order_type,
+        "price": price,
+        "sl": sl,
+        "tp": tp,
+        "deviation": 20,
+        "magic": MAGIC,
+        "comment": f"boom:{out['play'][:16]}",
+        "type_time": mt5.ORDER_TIME_GTC,
+        "type_filling": filling_mode_for(sinfo),
+    }
+
+    res = mt5.order_send(req)
+    if res is None or res.retcode != mt5.TRADE_RETCODE_DONE:
+        log(f"ORDER_RETRY {sym}: first attempt failed ({getattr(res, 'retcode', None)} {getattr(res, 'comment', mt5.last_error())})")
+        time.sleep(2)
+        bid2, ask2 = get_live_tick(broker_sym)
+        if bid2 is None:
+            return f"ORDER_FAILED {sym} ({out['side']} {out['play']}): no tick on retry"
+        out2, why2 = place_levels.levels(take, bid2, ask2)
+        if out2 is None or why2:
+            return f"ORDER_ABORTED_ON_RETRY {sym}: {'; '.join(why2)}"
+        req["price"] = ask2 if out2["side"] == "BUY" else bid2
+        req["sl"] = float(out2["sl"])
+        req["tp"] = float(out2["tp"])
+        out = out2
+        res = mt5.order_send(req)
+        if res is None or res.retcode != mt5.TRADE_RETCODE_DONE:
+            return f"ORDER_FAILED {sym} ({out['side']} {out['play']}): retcode={getattr(res, 'retcode', None)} {getattr(res, 'comment', '')}"
+
+    fill_price = float(res.price) if getattr(res, "price", 0) else req["price"]
+    positions = mt5.positions_get(symbol=broker_sym) or []
+    pos = positions[-1] if positions else None
+    ticket = str(pos.ticket if pos else (res.order or res.deal))
+    if pos:
+        fill_price = float(pos.price_open)
+
+    # Post-fill STOPFIX SL/TP verification & modify
+    mod_out, _ = place_levels.levels(take, bid, ask, fill=fill_price)
+    final_sl = float(mod_out["sl"]) if mod_out else float(out["sl"])
+    final_tp = float(mod_out["tp"]) if mod_out else float(out["tp"])
+
+    if pos and (abs(pos.sl - final_sl) > 1e-6 or abs(pos.tp - final_tp) > 1e-6 or pos.sl == 0 or pos.tp == 0):
+        mod_req = {
+            "action": mt5.TRADE_ACTION_SLTP,
+            "symbol": broker_sym,
+            "position": pos.ticket,
+            "sl": final_sl,
+            "tp": final_tp,
+        }
+        mres = mt5.order_send(mod_req)
+        if mres is None or mres.retcode != mt5.TRADE_RETCODE_DONE:
+            log(f"MODIFY_WARN ticket={ticket}: {getattr(mres, 'retcode', None)} {getattr(mres, 'comment', '')}")
+        else:
+            log(f"STOPFIX_MODIFIED ticket={ticket}: sl={final_sl} tp={final_tp}")
+
+    opath = RESEARCH / "open_reasons.json"
+    open_reasons = load_json(opath, {})
+    open_reasons[ticket] = {
+        "sym": sym,
+        "side": out["side"],
+        "play": out["play"],
+        "ticket": ticket,
+        "entry_time": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "fill": fill_price,
+        "orig_sl": out["sl"],
+        "orig_tp": out["tp"],
+        "post_fill_sl": final_sl,
+        "post_fill_tp": final_tp,
+        "lots": LOTS,
+        "score": take.get("score"),
+        "note": f"decide.py score {take.get('score')} {take.get('reason', '')}; risk ~${out['risk_usd']:.2f}",
+    }
+    save_json(opath, open_reasons)
+    return f"OPEN {sym} {out['side']} {out['play']} fill={fill_price} sl={final_sl} tp={final_tp} ticket={ticket}"
+
+
+def in_fx_market_hours(now: dt.datetime) -> bool:
+    """Africa/Accra (UTC+0) schedule: Mon-Thu all hours, Fri 00:00-21:59, Sun 21:00-23:59."""
+    wd = now.weekday()  # Mon=0 .. Sun=6
+    hr = now.hour
+    if wd in (0, 1, 2, 3):
+        return True
+    if wd == 4:
+        return hr <= 21
+    if wd == 6:
+        return hr >= 21
+    return False
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dry-run", action="store_true", help="Run full pipeline without placing orders or mutating journal")
+    parser.add_argument("--ignore-hours", action="store_true", help="Bypass FX market-hours schedule check")
+    args = parser.parse_args()
+
+    os.environ["BOOM_ROOT"] = str(BOOM_ROOT)
+    if str(BOOM_ROOT) not in sys.path:
+        sys.path.insert(0, str(BOOM_ROOT))
+
+    now = dt.datetime.now(dt.timezone.utc)
+    if not args.ignore_hours and not in_fx_market_hours(now):
+        log("MARKET_CLOSED (outside Mon-Thu, Fri 00-21, Sun 21-23 UTC); QUIET")
+        return 0
+    if not attach_mt5():
+        msg = "HUMAN_NEEDED: MT5 initialize failed or wrong account (expected #223914937). Sign into MT5 desktop."
+        log(msg)
+        notify("Exness Bot: Sign-in needed", msg)
+        return 1
+
+    events = []
+    try:
+        info = mt5.account_info()
+        balance, equity = float(info.balance), float(info.equity)
+        positions = mt5.positions_get() or []
+        open_syms = {strip_suffix(p.symbol) for p in positions}
+        log(f"ACCOUNT bal=${balance:.2f} eq=${equity:.2f} open={len(positions)} ({sorted(open_syms) or '-'})")
+
+        events.extend(sync_journal(args.dry_run))
+
+        if equity < HARD_STOP_EQUITY:
+            msg = f"HARD_STOP: Equity ${equity:.2f} < ${HARD_STOP_EQUITY:.2f}. Trading halted; no new orders."
+            log(msg)
+            events.append(msg)
+        else:
+            gate = load_json(RESEARCH / "ENTRY_GATE.json", {"enabled": False})
+            if not gate.get("enabled", False):
+                log("ENTRY_GATE disabled; skipping new entries.")
+            elif len(positions) >= MAX_OPEN_SLOTS:
+                log(f"Slots full ({len(positions)}/{MAX_OPEN_SLOTS}); skipping new entries.")
+            else:
+                proc = subprocess.run(
+                    [sys.executable, str(BOOM_ROOT / "decide.py")],
+                    capture_output=True,
+                    text=True,
+                    cwd=str(BOOM_ROOT),
+                )
+                decide_out = (proc.stdout or "") + (proc.stderr or "")
+                (RESEARCH / "decide_last.txt").write_text(decide_out, encoding="utf-8")
+                if proc.returncode != 0:
+                    log(f"DECIDE_ERR rc={proc.returncode}")
+                else:
+                    takes_doc = load_json(RESEARCH / "decide_takes.json", {"takes": []})
+                    takes = takes_doc.get("takes", [])
+                    log(f"decide.py returned {len(takes)} TAKE(s)")
+                    for t in takes:
+                        if len(open_syms) >= MAX_OPEN_SLOTS:
+                            break
+                        if t["sym"] in open_syms:
+                            log(f"SKIP {t['sym']}: already open")
+                            continue
+                        ev = execute_take(t, args.dry_run)
+                        if ev:
+                            events.append(ev)
+                            if ev.startswith("OPEN ") or ev.startswith("WOULD_OPEN "):
+                                open_syms.add(t["sym"])
+
+        sent_line = "SENTIMENT: n/a"
+        dlast = RESEARCH / "decide_last.txt"
+        if dlast.exists():
+            for line in dlast.read_text(encoding="utf-8").splitlines():
+                if line.startswith("SENTIMENT "):
+                    sent_line = line
+                    break
+
+        summary = maybe_daily_summary(now, balance, equity, sent_line, args.dry_run)
+        if summary:
+            events.append(summary)
+    finally:
+        mt5.shutdown()
+
+    if events:
+        out_text = "\n".join(events)
+        log("EVENTS:\n" + out_text)
+        (LOGS / "last_run.txt").write_text(out_text + "\n", encoding="utf-8")
+        if not args.dry_run:
+            notify("Exness Bot (Boom)", out_text)
+    else:
+        log("QUIET")
+        (LOGS / "last_run.txt").write_text("QUIET\n", encoding="utf-8")
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

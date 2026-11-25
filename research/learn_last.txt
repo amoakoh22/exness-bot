@@ -1,0 +1,1 @@
+LEARN trades=25 wins=15 net_pnl=10.05 | trend_pullback:n12,wr0.667,adj+1.0 breakout:n10,wr0.5,adj+0.0 impulse:n3,wr0.667,adj+1.0

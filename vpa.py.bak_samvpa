@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""VPA (Volume Price Analysis, Wyckoff/Coulling-style) signal module for Boom.
+
+Source: Dukascopy 1H BID candles incl. `volume` (dukascopy_python, ~1-3 s/symbol, fetched in
+parallel, <15 s total). Dukascopy's candle volume is a feed-activity (tick-volume style) measure -
+the same kind of proxy Coulling uses for FX. yfinance FX volume is always 0 (checked 2026-11-10).
+Signal bar = last COMPLETED 1H bar; entry reference px = last 1-minute close (live price).
+Patterns are vectorised (detect()) so the exact same code drives live scanning and the backtest.
+
+Live:   from vpa import scan_all ; cands = scan_all(mk, SY)   (decide.py does this)
+CLI:    python3 vpa.py            -> prints candidates (standalone, builds its own mk)
+Rules:  /workspace/research/books/coulling_vpa_rules.md
+"""
+import datetime as dt, logging, math, time, warnings
+import numpy as np, pandas as pd
+warnings.filterwarnings('ignore')
+logging.disable(logging.INFO)
+
+DUKA = {'EURUSD': 'I_EUR_USD', 'GBPUSD': 'I_GBP_USD', 'USDJPY': 'I_USD_JPY', 'AUDUSD': 'I_AUD_USD',
+        'NZDUSD': 'I_NZD_USD', 'USDCAD': 'I_USD_CAD', 'EURJPY': 'I_EUR_JPY', 'GBPJPY': 'I_GBP_JPY',
+        'XAUUSD': 'I_XAU_USD'}
+PIPS = {'EURUSD': 1e-4, 'GBPUSD': 1e-4, 'USDJPY': 1e-2, 'AUDUSD': 1e-4, 'NZDUSD': 1e-4, 'USDCAD': 1e-4,
+        'EURJPY': 1e-2, 'GBPJPY': 1e-2, 'XAUUSD': 0.1}   # same pip convention as scan_multi.SY
+HIST_DAYS = 90
+# R multiple (TP = R x base stop) per pattern
+RMULT = {'stopping': 1.5, 'climax': 1.5, 'no_demand': 1.5, 'no_supply': 1.5, 'test': 1.5,
+         'upthrust': 1.5, 'shakeout': 1.5, 'absorb': 1.5, 'valid_break': 1.8}
+PATTERNS = list(RMULT)
+
+# ---------------------------------------------------------------- data (live)
+def _duka():
+    import dukascopy_python as d
+    import dukascopy_python.instruments as m
+    return d, m
+
+def fetch_1h(sym, days=HIST_DAYS, now=None):
+    d, m = _duka()
+    now = now or dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+    c = d.fetch_candles(getattr(m, DUKA[sym]), 1, d.TimeUnit.HOUR, d.OfferSide.BID, now - dt.timedelta(days=days), now)
+    df = d.to_dataframe(c)[['open', 'high', 'low', 'close', 'volume']]
+    df.index = pd.to_datetime(df.index, utc=True)
+    df = df[~df.index.duplicated()].sort_index()
+    # keep completed bars only
+    nowu = pd.Timestamp(now, tz='UTC')
+    return df[df.index + pd.Timedelta(hours=1) <= nowu + pd.Timedelta(seconds=5)]
+
+def fetch_px(sym, now=None):
+    """Last 1-minute BID close (live reference price). None on failure."""
+    try:
+        d, m = _duka()
+        now = now or dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+        c = d.fetch_candles(getattr(m, DUKA[sym]), 1, d.TimeUnit.MINUTE, d.OfferSide.BID, now - dt.timedelta(hours=3), now)
+        x = d.to_dataframe(c)
+        return float(x['close'].iloc[-1]), str(x.index[-1])
+    except Exception:
+        return None, None
+
+# ---------------------------------------------------------------- features / patterns
+def features(df, shuffle_vol=None):
+    """df: 1H OHLCV (utc index). Everything uses only data up to and including each bar."""
+    f = pd.DataFrame(index=df.index)
+    O, H, L, C, V = (df[k].astype(float) for k in ('open', 'high', 'low', 'close', 'volume'))
+    if shuffle_vol is not None:
+        V = pd.Series(np.random.default_rng(shuffle_vol).permutation(V.values), index=V.index)
+    rng = (H - L).replace(0, np.nan)
+    tr = pd.concat([H - L, (H - C.shift()).abs(), (L - C.shift()).abs()], axis=1).max(axis=1)
+    f['atr'] = tr.ewm(alpha=1 / 14, adjust=False).mean()
+    dl = C.diff(); g = dl.clip(lower=0).ewm(alpha=1 / 14, adjust=False).mean(); l_ = (-dl.clip(upper=0)).ewm(alpha=1 / 14, adjust=False).mean()
+    f['rsi'] = 100 - 100 / (1 + g / l_.replace(0, np.nan))
+    f['sr'] = rng / (H - L).rolling(20).mean().shift(1)           # relative spread (effort in price)
+    f['cp'] = (C - L) / rng                                       # close position in bar (0 = low, 1 = high)
+    f['lw'] = (np.minimum(O, C) - L) / rng                        # lower wick fraction
+    f['uw'] = (H - np.maximum(O, C)) / rng
+    # relative volume vs same hour-of-day mean over previous 20 sessions (removes tick-volume seasonality)
+    hb = V.groupby(V.index.hour).transform(lambda x: x.rolling(20, min_periods=8).mean().shift(1))
+    f['vr'] = V / hb.replace(0, np.nan)
+    f['V'] = V; f['V1'] = V.shift(1); f['V2'] = V.shift(2)
+    f['ret10'] = (C.shift(1) - C.shift(11)) / f['atr'].shift(1)  # prior 10-bar move in ATRs
+    f['hi20'] = H.rolling(20).max().shift(1); f['lo20'] = L.rolling(20).min().shift(1)
+    f['hi10'] = H.rolling(10).max().shift(1); f['lo10'] = L.rolling(10).min().shift(1)
+    f['hh3'] = H.rolling(3).max(); f['ll3'] = L.rolling(3).min()
+    f['hh2'] = H.rolling(2).max(); f['ll2'] = L.rolling(2).min()
+    # 4H trend (EMA50 vs EMA200 of the previous COMPLETED 4H bar), as scan_multi
+    h4 = C.resample('4h').last().dropna()
+    tr4 = (h4.ewm(span=50, adjust=False).mean() > h4.ewm(span=200, adjust=False).mean()).astype(int) * 2 - 1
+    f['trend'] = tr4.shift(1).reindex(f.index, method='ffill')
+    f['O'], f['H'], f['L'], f['C'] = O, H, L, C
+    return f
+
+def detect(f):
+    """Returns {(pattern, side): (mask Series[bool], stop_reference_price Series)}. side +1 BUY / -1 SELL."""
+    O, H, L, C, atr = f.O, f.H, f.L, f.C, f.atr
+    vr, sr, cp, lw, uw = f.vr, f.sr, f.cp, f.lw, f.uw
+    out = {}
+    # 1. STOPPING VOLUME: heavy volume in a trend, bar closes off the extreme with a long wick -> absorption
+    st_b = (f.ret10 <= -1.0) & (vr >= 1.8) & (cp >= 0.5) & (lw >= 0.35) & (sr >= 0.8)
+    st_s = (f.ret10 >= 1.0) & (vr >= 1.8) & (cp <= 0.5) & (uw >= 0.35) & (sr >= 0.8)
+    out[('stopping', 1)] = (st_b, L); out[('stopping', -1)] = (st_s, H)
+    # 2. CLIMAX (selling/buying) bar = previous bar, confirmed by this bar reversing through its midpoint on lower volume
+    p = lambda s: s.shift(1)
+    cl_b0 = (p(f.ret10) <= -1.5) & (p(sr) >= 1.3) & (p(vr) >= 2.2) & (p(C) < p(O))
+    cl_s0 = (p(f.ret10) >= 1.5) & (p(sr) >= 1.3) & (p(vr) >= 2.2) & (p(C) > p(O))
+    cl_b = cl_b0 & (C > O) & (C > (p(H) + p(L)) / 2) & (f.V < p(f.V))
+    cl_s = cl_s0 & (C < O) & (C < (p(H) + p(L)) / 2) & (f.V < p(f.V))
+    out[('climax', 1)] = (cl_b, np.minimum(L, p(L))); out[('climax', -1)] = (cl_s, np.maximum(H, p(H)))
+    # 3. NO DEMAND / NO SUPPLY: narrow, low-volume bar (volume below prior two bars) in the direction of the move
+    # (location required: at the 20-bar extreme, very low volume + narrow spread - otherwise it fires on ~1/3 of all bars)
+    nd = (C > O) & (sr <= 0.6) & (vr <= 0.6) & (f.V < f.V1) & (f.V < f.V2) & (C >= f.hi20 - 0.3 * atr)
+    ns_ = (C < O) & (sr <= 0.6) & (vr <= 0.6) & (f.V < f.V1) & (f.V < f.V2) & (C <= f.lo20 + 0.3 * atr)
+    out[('no_demand', -1)] = (nd, f.hh3); out[('no_supply', 1)] = (ns_, f.ll3)
+    # 4. TEST: low-volume probe beyond the last 10-bar extreme after stopping volume in the last 20 bars, closing back inside
+    recent_st_b = st_b.shift(2).rolling(18).max().fillna(0).astype(bool)
+    recent_st_s = st_s.shift(2).rolling(18).max().fillna(0).astype(bool)
+    t_b = (L < f.lo10) & (vr <= 0.8) & (cp >= 0.5) & recent_st_b
+    t_s = (H > f.hi10) & (vr <= 0.8) & (cp <= 0.5) & recent_st_s
+    out[('test', 1)] = (t_b, L); out[('test', -1)] = (t_s, H)
+    # 5. UPTHRUST / SHAKEOUT: heavy-volume poke through the 20-bar extreme that closes back inside (trap)
+    out[('upthrust', -1)] = ((H > f.hi20) & (C < f.hi20) & (cp <= 0.4) & (vr >= 1.5), H)
+    out[('shakeout', 1)] = ((L < f.lo20) & (C > f.lo20) & (cp >= 0.6) & (vr >= 1.5), L)
+    # 6. EFFORT-vs-RESULT (absorption): heavy volume but narrow spread at an extreme -> opposing side is absorbing
+    out[('absorb', -1)] = ((C > O) & (vr >= 1.8) & (sr <= 0.7) & (C >= f.hi20 - 1.0 * atr), f.hh2)
+    out[('absorb', 1)] = ((C < O) & (vr >= 1.8) & (sr <= 0.7) & (C <= f.lo20 + 1.0 * atr), f.ll2)
+    # 7. VALIDATED BREAKOUT: price and volume agree - wide up bar on high volume through 20-bar high, with 4H trend
+    out[('valid_break', 1)] = ((C > f.hi20) & (vr >= 1.3) & (sr >= 1.2) & (cp >= 0.7) & (f.trend == 1), C - 0.75 * atr)
+    out[('valid_break', -1)] = ((C < f.lo20) & (vr >= 1.3) & (sr >= 1.2) & (cp <= 0.3) & (f.trend == -1), C + 0.75 * atr)
+    return out
+
+def vpa_score(pat, side, row):
+    s = 2.0
+    if row.trend == side: s += 0.5
+    elif row.trend == -side and pat in ('valid_break',): s -= 0.5
+    if row.vr >= 2.5 and pat in ('stopping', 'climax', 'upthrust', 'shakeout', 'absorb'): s += 0.5
+    return s
+
+# ---------------------------------------------------------------- live candidates
+def candidates(sym, mk, df=None, px=None, now=None):
+    """VPA candidates for the last completed 1H bar, built through scan_multi.mk (stopfix geometry)."""
+    pip = PIPS[sym]
+    df = fetch_1h(sym, now=now) if df is None else df
+    if len(df) < 400: return []
+    f = features(df)
+    D = detect(f)
+    last = f.iloc[-1]
+    bar_ts = str(f.index[-1])
+    if px is None:
+        px, _ = fetch_px(sym, now=now)
+    if px is None: px = float(last.C)
+    out = []
+    for (pat, side), (mask, ref) in D.items():
+        if not bool(mask.iloc[-1]): continue
+        slref = float(ref.iloc[-1]); sd = side
+        # reference stop = bar extreme (beyond the pivot); one pip buffer; entry measured from live px
+        slref = slref - sd * pip
+        tech = (px - slref) * sd
+        if not math.isfinite(tech) or tech <= 0: continue
+        R = RMULT[pat]
+        tp = px + sd * R * tech
+        r = mk(sym, 'vpa_' + pat, 'BUY' if sd > 0 else 'SELL', px, slref, tp, float(last.rsi), float(last.atr),
+               f'VPA {pat}: vr={last.vr:.2f} sr={last.sr:.2f} cp={last.cp:.2f} trend4h={int(last.trend) if pd.notna(last.trend) else 0}',
+               level=None, e20=None, bar_ts=bar_ts)
+        if r:
+            r['vpa_score'] = vpa_score(pat, side, last); r['vr'] = round(float(last.vr), 2)
+            out.append(r)
+    return out
+
+def scan_all(mk, SY=None, verbose=True):
+    """Fetch all symbols in parallel (Dukascopy), return VPA candidates. Never raises."""
+    from concurrent.futures import ThreadPoolExecutor
+    syms = [s for s in DUKA if SY is None or s in SY]
+    t0 = time.time(); data = {}
+    def job(s):
+        try: return s, fetch_1h(s), fetch_px(s)[0], None
+        except Exception as e: return s, None, None, e
+    with ThreadPoolExecutor(5) as ex:
+        for s, df, px, err in ex.map(job, syms):
+            data[s] = (df, px, err)
+    res = []
+    for s in syms:
+        df, px, err = data[s]
+        if err is not None or df is None:
+            if verbose: print('VPA_ERR', s, err)
+            continue
+        try: res += candidates(s, mk, df=df, px=px)
+        except Exception as e:
+            if verbose: print('VPA_ERR', s, e)
+    if verbose:
+        last = max((d[0].index[-1] for d in data.values() if d[0] is not None and len(d[0])), default=None)
+        print(f'VPA fetched {len(syms)} symbols in {time.time()-t0:.1f}s; latest 1H bar {last}; {len(res)} candidates')
+    return res
+
+if __name__ == '__main__':
+    ns = {}
+    exec(open('/workspace/scan_multi.py').read().split('all_sigs = []')[0], ns)
+    # JPY-cross USD conversion needs USDJPY: seed from Dukascopy (no yfinance)
+    try: ns['_USDJPY_RATE'] = fetch_px('USDJPY')[0]
+    except Exception: pass
+    for r in scan_all(ns['mk'], ns['SY']): print(r)

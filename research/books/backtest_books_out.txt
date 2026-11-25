@@ -1,0 +1,77 @@
+== by pattern (all sides, all 9 symbols, no concurrency limit)
+c_brk                      n=   47 PF=0.903 wr=0.404 exp=$-0.101 | IS n=   18 PF=0.628 | OOS n=   29 PF=1.107
+c_brk_mid                  n=  230 PF=0.861 wr=0.396 exp=$-0.135 | IS n=   89 PF=0.792 | OOS n=  141 PF=0.907
+c_brk_retest               n=  263 PF=0.842 wr=0.395 exp=$-0.125 | IS n=  101 PF=0.826 | OOS n=  162 PF=0.853
+c_climax_cl                n=   49 PF=0.453 wr=0.265 exp=$-0.615 | IS n=   31 PF=0.609 | OOS n=   18 PF=0.218
+c_doji                     n=  915 PF=0.793 wr=0.398 exp=$-0.150 | IS n=  397 PF=0.812 | OOS n=  518 PF=0.779
+c_nodemand_bk              n= 2018 PF=0.901 wr=0.427 exp=$-0.061 | IS n=  954 PF=0.936 | OOS n= 1064 PF=0.870
+c_star_rep                 n=  527 PF=0.696 wr=0.361 exp=$-0.247 | IS n=  263 PF=0.727 | OOS n=  264 PF=0.664
+c_star_sr                  n= 4505 PF=0.796 wr=0.381 exp=$-0.165 | IS n= 2129 PF=0.763 | OOS n= 2376 PF=0.828
+c_stop_seq                 n=  218 PF=0.879 wr=0.394 exp=$-0.112 | IS n=   92 PF=0.627 | OOS n=  126 PF=1.125
+c_test_bk                  n= 1040 PF=0.814 wr=0.396 exp=$-0.120 | IS n=  451 PF=0.775 | OOS n=  589 PF=0.845
+c_valid3                   n=  927 PF=0.794 wr=0.376 exp=$-0.195 | IS n=  433 PF=0.767 | OOS n=  494 PF=0.819
+m_vcp                      n=   46 PF=0.827 wr=0.326 exp=$-0.191 | IS n=   19 PF=0.861 | OOS n=   27 PF=0.805
+m_vcp_r3                   n=   46 PF=0.719 wr=0.217 exp=$-0.357 | IS n=   19 PF=0.487 | OOS n=   27 PF=0.887
+n_engulf                   n= 8299 PF=0.773 wr=0.370 exp=$-0.193 | IS n= 4095 PF=0.755 | OOS n= 4204 PF=0.792
+n_engulf_loc               n= 3277 PF=0.767 wr=0.369 exp=$-0.199 | IS n= 1628 PF=0.751 | OOS n= 1649 PF=0.783
+n_hammer                   n= 4023 PF=0.773 wr=0.373 exp=$-0.180 | IS n= 1906 PF=0.727 | OOS n= 2117 PF=0.817
+n_hammer_loc               n= 2589 PF=0.783 wr=0.374 exp=$-0.175 | IS n= 1241 PF=0.747 | OOS n= 1348 PF=0.818
+n_hangman                  n= 1866 PF=0.782 wr=0.385 exp=$-0.163 | IS n=  858 PF=0.781 | OOS n= 1008 PF=0.784
+n_harami                   n= 2725 PF=0.794 wr=0.382 exp=$-0.143 | IS n= 1235 PF=0.811 | OOS n= 1490 PF=0.779
+n_mstar                    n= 2635 PF=0.821 wr=0.383 exp=$-0.151 | IS n= 1274 PF=0.793 | OOS n= 1361 PF=0.849
+n_pierce                   n= 5933 PF=0.794 wr=0.383 exp=$-0.159 | IS n= 2794 PF=0.704 | OOS n= 3139 PF=0.881
+n_soldiers                 n= 5969 PF=0.836 wr=0.387 exp=$-0.154 | IS n= 2703 PF=0.882 | OOS n= 3266 PF=0.800
+n_star                     n= 4086 PF=0.772 wr=0.375 exp=$-0.177 | IS n= 1958 PF=0.710 | OOS n= 2128 PF=0.833
+n_star_loc                 n= 2727 PF=0.792 wr=0.382 exp=$-0.162 | IS n= 1293 PF=0.723 | OOS n= 1434 PF=0.861
+n_tweezer                  n=13576 PF=0.795 wr=0.386 exp=$-0.147 | IS n= 6480 PF=0.747 | OOS n= 7096 PF=0.842
+s_align_hh                 n= 1923 PF=0.892 wr=0.404 exp=$-0.103 | IS n=  854 PF=0.913 | OOS n= 1069 PF=0.875
+s_align_hh3                n= 1923 PF=0.961 wr=0.268 exp=$-0.046 | IS n=  854 PF=0.964 | OOS n= 1069 PF=0.959
+== by pattern x side
+c_brk SELL                 n=   28 PF=1.038 wr=0.429 exp=$+0.038 | IS n=   13 PF=0.808 | OOS n=   15 PF=1.258
+c_brk BUY                  n=   19 PF=0.731 wr=0.368 exp=$-0.306 | IS n=    5 PF=0.303 | OOS n=   14 PF=0.957
+c_brk_mid SELL             n=  115 PF=0.814 wr=0.391 exp=$-0.182 | IS n=   51 PF=0.813 | OOS n=   64 PF=0.815
+c_brk_mid BUY              n=  115 PF=0.909 wr=0.400 exp=$-0.089 | IS n=   38 PF=0.767 | OOS n=   77 PF=0.988
+c_brk_retest SELL          n=  129 PF=0.637 wr=0.341 exp=$-0.319 | IS n=   57 PF=0.613 | OOS n=   72 PF=0.657
+c_brk_retest BUY           n=  134 PF=1.087 wr=0.448 exp=$+0.062 | IS n=   44 PF=1.173 | OOS n=   90 PF=1.045
+c_climax_cl SELL           n=   29 PF=0.397 wr=0.241 exp=$-0.694 | IS n=   17 PF=0.438 | OOS n=   12 PF=0.340
+c_climax_cl BUY            n=   20 PF=0.539 wr=0.300 exp=$-0.500 | IS n=   14 PF=0.847 | OOS n=    6 PF=0.000
+c_doji SELL                n=  418 PF=0.906 wr=0.421 exp=$-0.065 | IS n=  187 PF=0.915 | OOS n=  231 PF=0.899
+c_doji BUY                 n=  497 PF=0.707 wr=0.378 exp=$-0.221 | IS n=  210 PF=0.729 | OOS n=  287 PF=0.691
+c_nodemand_bk SELL         n= 2018 PF=0.901 wr=0.427 exp=$-0.061 | IS n=  954 PF=0.936 | OOS n= 1064 PF=0.870
+c_star_rep SELL            n=  248 PF=0.703 wr=0.359 exp=$-0.239 | IS n=  109 PF=0.738 | OOS n=  139 PF=0.675
+c_star_rep BUY             n=  279 PF=0.690 wr=0.362 exp=$-0.254 | IS n=  154 PF=0.720 | OOS n=  125 PF=0.653
+c_star_sr SELL             n= 2205 PF=0.813 wr=0.385 exp=$-0.148 | IS n= 1031 PF=0.750 | OOS n= 1174 PF=0.874
+c_star_sr BUY              n= 2300 PF=0.781 wr=0.377 exp=$-0.182 | IS n= 1098 PF=0.775 | OOS n= 1202 PF=0.787
+c_stop_seq SELL            n=  108 PF=0.688 wr=0.333 exp=$-0.315 | IS n=   47 PF=0.594 | OOS n=   61 PF=0.771
+c_stop_seq BUY             n=  110 PF=1.102 wr=0.455 exp=$+0.086 | IS n=   45 PF=0.661 | OOS n=   65 PF=1.582
+c_test_bk SELL             n=  532 PF=0.771 wr=0.387 exp=$-0.147 | IS n=  230 PF=0.671 | OOS n=  302 PF=0.853
+c_test_bk BUY              n=  508 PF=0.859 wr=0.406 exp=$-0.091 | IS n=  221 PF=0.889 | OOS n=  287 PF=0.837
+c_valid3 SELL              n=  394 PF=0.709 wr=0.353 exp=$-0.285 | IS n=  209 PF=0.710 | OOS n=  185 PF=0.707
+c_valid3 BUY               n=  533 PF=0.861 wr=0.394 exp=$-0.129 | IS n=  224 PF=0.823 | OOS n=  309 PF=0.889
+m_vcp SELL                 n=   24 PF=1.095 wr=0.375 exp=$+0.091 | IS n=   16 PF=1.126 | OOS n=    8 PF=1.037
+m_vcp BUY                  n=   22 PF=0.602 wr=0.273 exp=$-0.498 | IS n=    3 PF=0.000 | OOS n=   19 PF=0.722
+m_vcp_r3 SELL              n=   24 PF=0.710 wr=0.208 exp=$-0.357 | IS n=   16 PF=0.599 | OOS n=    8 PF=0.940
+m_vcp_r3 BUY               n=   22 PF=0.729 wr=0.227 exp=$-0.357 | IS n=    3 PF=0.000 | OOS n=   19 PF=0.866
+n_engulf SELL              n= 4509 PF=0.773 wr=0.371 exp=$-0.192 | IS n= 2204 PF=0.781 | OOS n= 2305 PF=0.766
+n_engulf BUY               n= 3790 PF=0.773 wr=0.369 exp=$-0.194 | IS n= 1891 PF=0.724 | OOS n= 1899 PF=0.824
+n_engulf_loc SELL          n= 1865 PF=0.771 wr=0.372 exp=$-0.194 | IS n=  920 PF=0.774 | OOS n=  945 PF=0.768
+n_engulf_loc BUY           n= 1412 PF=0.762 wr=0.364 exp=$-0.206 | IS n=  708 PF=0.723 | OOS n=  704 PF=0.803
+n_hammer BUY               n= 4023 PF=0.773 wr=0.373 exp=$-0.180 | IS n= 1906 PF=0.727 | OOS n= 2117 PF=0.817
+n_hammer_loc BUY           n= 2589 PF=0.783 wr=0.374 exp=$-0.175 | IS n= 1241 PF=0.747 | OOS n= 1348 PF=0.818
+n_hangman SELL             n= 1866 PF=0.782 wr=0.385 exp=$-0.163 | IS n=  858 PF=0.781 | OOS n= 1008 PF=0.784
+n_harami SELL              n= 1427 PF=0.767 wr=0.372 exp=$-0.161 | IS n=  612 PF=0.708 | OOS n=  815 PF=0.815
+n_harami BUY               n= 1298 PF=0.823 wr=0.393 exp=$-0.122 | IS n=  623 PF=0.920 | OOS n=  675 PF=0.738
+n_mstar SELL               n= 1406 PF=0.815 wr=0.381 exp=$-0.156 | IS n=  654 PF=0.839 | OOS n=  752 PF=0.794
+n_mstar BUY                n= 1229 PF=0.828 wr=0.385 exp=$-0.144 | IS n=  620 PF=0.745 | OOS n=  609 PF=0.919
+n_pierce SELL              n= 3126 PF=0.816 wr=0.390 exp=$-0.138 | IS n= 1431 PF=0.745 | OOS n= 1695 PF=0.882
+n_pierce BUY               n= 2807 PF=0.771 wr=0.375 exp=$-0.182 | IS n= 1363 PF=0.665 | OOS n= 1444 PF=0.881
+n_soldiers SELL            n= 2623 PF=0.864 wr=0.395 exp=$-0.128 | IS n= 1390 PF=0.948 | OOS n= 1233 PF=0.775
+n_soldiers BUY             n= 3346 PF=0.816 wr=0.380 exp=$-0.175 | IS n= 1313 PF=0.815 | OOS n= 2033 PF=0.816
+n_star SELL                n= 4086 PF=0.772 wr=0.375 exp=$-0.177 | IS n= 1958 PF=0.710 | OOS n= 2128 PF=0.833
+n_star_loc SELL            n= 2727 PF=0.792 wr=0.382 exp=$-0.162 | IS n= 1293 PF=0.723 | OOS n= 1434 PF=0.861
+n_tweezer SELL             n= 7466 PF=0.784 wr=0.386 exp=$-0.154 | IS n= 3413 PF=0.710 | OOS n= 4053 PF=0.853
+n_tweezer BUY              n= 6110 PF=0.809 wr=0.387 exp=$-0.138 | IS n= 3067 PF=0.789 | OOS n= 3043 PF=0.829
+s_align_hh SELL            n=  802 PF=0.923 wr=0.413 exp=$-0.073 | IS n=  410 PF=1.011 | OOS n=  392 PF=0.839
+s_align_hh BUY             n= 1121 PF=0.870 wr=0.397 exp=$-0.126 | IS n=  444 PF=0.832 | OOS n=  677 PF=0.897
+s_align_hh3 SELL           n=  802 PF=0.975 wr=0.273 exp=$-0.029 | IS n=  410 PF=1.135 | OOS n=  392 PF=0.823
+s_align_hh3 BUY            n= 1121 PF=0.951 wr=0.265 exp=$-0.058 | IS n=  444 PF=0.823 | OOS n=  677 PF=1.042

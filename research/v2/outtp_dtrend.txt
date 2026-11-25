@@ -1,0 +1,10 @@
+dtrend configs 576 | IS PF>1.2: 0 | OOS PF>1.2: 0 | both: 0
+   fam                                                                   params  is_n  is_pf  is_exp  is_symspos  oos_n  oos_pf  oos_exp  oos_dd  oos_net
+dtrend  {"kind": "sma", "N": 20, "entry_h": 7, "slp": 18, "R": null, "hold": 2} 17244  0.975  -0.034           2  11247   0.929   -0.086 1226.57  -964.60
+dtrend {"kind": "sma", "N": 200, "entry_h": 7, "slp": 18, "R": null, "hold": 2} 15838  0.967  -0.045           4  11247   0.874   -0.153 2000.79 -1718.75
+dtrend  {"kind": "sma", "N": 20, "entry_h": 7, "slp": 15, "R": null, "hold": 2} 18226  0.965  -0.041           3  12193   0.934   -0.070 1157.53  -857.06
+dtrend   {"kind": "sma", "N": 20, "entry_h": 7, "slp": 18, "R": 2.5, "hold": 2} 17244  0.962  -0.045           1  11247   0.924   -0.081  975.80  -908.87
+dtrend   {"kind": "sma", "N": 20, "entry_h": 7, "slp": 15, "R": 2.5, "hold": 2} 18226  0.962  -0.038           3  12193   0.937   -0.058  798.56  -710.20
+dtrend {"kind": "ema", "N": 200, "entry_h": 13, "slp": 10, "R": 1.5, "hold": 2} 20179  0.961  -0.023           5  13629   0.987   -0.007  445.79   -96.60
+dtrend {"kind": "ema", "N": 100, "entry_h": 13, "slp": 10, "R": 1.5, "hold": 2} 20179  0.960  -0.024           5  13629   0.973   -0.015  515.60  -198.16
+dtrend   {"kind": "sma", "N": 20, "entry_h": 7, "slp": 10, "R": 1.5, "hold": 0} 19996  0.960  -0.024           2  13629   0.974   -0.014  268.30  -194.61

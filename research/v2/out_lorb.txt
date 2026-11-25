@@ -1,0 +1,10 @@
+lorb configs 360 | IS PF>1.2: 0 | OOS PF>1.2: 0 | both: 0
+ fam                                                                            params  is_n  is_pf  is_exp  is_symspos  oos_n  oos_pf  oos_exp  oos_dd  oos_net
+lorb {"last_h": 11, "slmode": "range", "R": 1.5, "exit_h": 20, "trend": ["tsmom", 20]}   712  0.954  -0.038           4    737   0.839   -0.128  116.41   -94.42
+lorb {"last_h": 11, "slmode": "range", "R": 1.5, "exit_h": 16, "trend": ["tsmom", 20]}   712  0.952  -0.038           3    737   0.846   -0.117  107.97   -85.94
+lorb   {"last_h": 11, "slmode": "range", "R": 1.5, "exit_h": 20, "trend": ["sma", 50]}   699  0.944  -0.046           2    718   0.849   -0.121  108.15   -87.00
+lorb {"last_h": 11, "slmode": "range", "R": 3.0, "exit_h": 20, "trend": ["tsmom", 20]}   712  0.943  -0.051           4    737   0.899   -0.084  109.78   -61.70
+lorb   {"last_h": 13, "slmode": "range", "R": 1.5, "exit_h": 20, "trend": ["sma", 50]}   736  0.936  -0.053           2    768   0.851   -0.117  111.96   -89.92
+lorb {"last_h": 11, "slmode": "range", "R": 1.0, "exit_h": 16, "trend": ["tsmom", 20]}   712  0.934  -0.048           5    737   0.770   -0.167  144.84  -122.90
+lorb {"last_h": 13, "slmode": "range", "R": 1.5, "exit_h": 16, "trend": ["tsmom", 20]}   759  0.934  -0.052           4    794   0.850   -0.110  109.95   -87.71
+lorb   {"last_h": 11, "slmode": "range", "R": 1.5, "exit_h": 16, "trend": ["sma", 50]}   699  0.932  -0.054           2    718   0.852   -0.112  101.11   -80.65

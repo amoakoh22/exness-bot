@@ -1,0 +1,24 @@
+ALL_CANDIDATES 14
+{'sym': 'EURUSD', 'play': 'trend_pullback', 'sig': 'SELL', 'px': 1.12196, 'sl': 1.12327, 'tp': 1.11999, 'rsi': 41.6, 'atr': 0.00131, 'risk': 1.51, 'note': '4H down below EMA20'}
+{'sym': 'GBPUSD', 'play': 'breakout', 'sig': 'SELL', 'px': 1.34485, 'sl': 1.34596, 'tp': 1.34284, 'rsi': 40.3, 'atr': 0.00148, 'risk': 1.31, 'note': 'broke 20h low 1.34486'}
+{'sym': 'AUDUSD', 'play': 'breakout', 'sig': 'SELL', 'px': 0.69295, 'sl': 0.69376, 'tp': 0.6915, 'rsi': 19.0, 'atr': 0.00108, 'risk': 1.01, 'note': 'broke 20h low 0.69353'}
+{'sym': 'AUDUSD', 'play': 'mean_revert', 'sig': 'BUY', 'px': 0.69295, 'sl': 0.69195, 'tp': np.float64(0.69773), 'rsi': 19.0, 'atr': 0.00108, 'risk': 1.2, 'note': 'RSI 19 stretched below EMA20'}
+{'sym': 'AUDUSD', 'play': 'impulse', 'sig': 'SELL', 'px': 0.69295, 'sl': 0.69375, 'tp': 0.69167, 'rsi': 19.0, 'atr': 0.00108, 'risk': 1.0, 'note': 'ATR expanding down'}
+{'sym': 'NZDUSD', 'play': 'breakout', 'sig': 'SELL', 'px': 0.55944, 'sl': 0.56024, 'tp': 0.558, 'rsi': 29.7, 'atr': 0.00086, 'risk': 1.0, 'note': 'broke 20h low 0.55975'}
+{'sym': 'NZDUSD', 'play': 'mean_revert', 'sig': 'BUY', 'px': 0.55944, 'sl': 0.55844, 'tp': np.float64(0.56192), 'rsi': 29.7, 'atr': 0.00086, 'risk': 1.2, 'note': 'RSI 30 stretched below EMA20'}
+{'sym': 'USDCAD', 'play': 'breakout', 'sig': 'BUY', 'px': 1.4018, 'sl': 1.40045, 'tp': 1.40423, 'rsi': 71.1, 'atr': 0.0018, 'risk': 1.11, 'note': 'broke 20h high 1.40140'}
+{'sym': 'USDCAD', 'play': 'mean_revert', 'sig': 'SELL', 'px': 1.4018, 'sl': 1.40324, 'tp': np.float64(1.39811), 'rsi': 71.1, 'atr': 0.0018, 'risk': 1.17, 'note': 'RSI 71 stretched above EMA20'}
+{'sym': 'EURJPY', 'play': 'breakout', 'sig': 'SELL', 'px': 176.89799, 'sl': 177.06551, 'tp': 176.59647, 'rsi': 28.5, 'atr': 0.22335, 'risk': 1.19, 'note': 'broke 20h low 176.99600'}
+{'sym': 'EURJPY', 'play': 'mean_revert', 'sig': 'BUY', 'px': 176.89799, 'sl': 176.71932, 'tp': np.float64(177.4391), 'rsi': 28.5, 'atr': 0.22335, 'risk': 1.26, 'note': 'RSI 29 stretched below EMA20'}
+{'sym': 'GBPJPY', 'play': 'breakout', 'sig': 'SELL', 'px': 212.078, 'sl': 212.31325, 'tp': 211.65456, 'rsi': 29.7, 'atr': 0.31366, 'risk': 1.62, 'note': 'broke 20h low 212.16400'}
+{'sym': 'GBPJPY', 'play': 'mean_revert', 'sig': 'BUY', 'px': 212.078, 'sl': 211.82707, 'tp': np.float64(212.77594), 'rsi': 29.7, 'atr': 0.31366, 'risk': 1.72, 'note': 'RSI 30 stretched below EMA20'}
+{'sym': 'GBPJPY', 'play': 'impulse', 'sig': 'SELL', 'px': 212.078, 'sl': 212.29757, 'tp': 211.7267, 'rsi': 29.7, 'atr': 0.31366, 'risk': 1.52, 'note': 'ATR expanding down'}
+---
+TAKE 7
+TAKE: {'sym': 'NZDUSD', 'play': 'breakout', 'sig': 'SELL', 'px': 0.55944, 'sl': 0.56024, 'tp': 0.558, 'rsi': 29.7, 'atr': 0.00086, 'risk': 1.0, 'note': 'broke 20h low 0.55975'}
+TAKE: {'sym': 'AUDUSD', 'play': 'breakout', 'sig': 'SELL', 'px': 0.69295, 'sl': 0.69376, 'tp': 0.6915, 'rsi': 19.0, 'atr': 0.00108, 'risk': 1.01, 'note': 'broke 20h low 0.69353'}
+TAKE: {'sym': 'USDCAD', 'play': 'breakout', 'sig': 'BUY', 'px': 1.4018, 'sl': 1.40045, 'tp': 1.40423, 'rsi': 71.1, 'atr': 0.0018, 'risk': 1.11, 'note': 'broke 20h high 1.40140'}
+TAKE: {'sym': 'EURJPY', 'play': 'breakout', 'sig': 'SELL', 'px': 176.89799, 'sl': 177.06551, 'tp': 176.59647, 'rsi': 28.5, 'atr': 0.22335, 'risk': 1.19, 'note': 'broke 20h low 176.99600'}
+TAKE: {'sym': 'GBPUSD', 'play': 'breakout', 'sig': 'SELL', 'px': 1.34485, 'sl': 1.34596, 'tp': 1.34284, 'rsi': 40.3, 'atr': 0.00148, 'risk': 1.31, 'note': 'broke 20h low 1.34486'}
+TAKE: {'sym': 'GBPJPY', 'play': 'breakout', 'sig': 'SELL', 'px': 212.078, 'sl': 212.31325, 'tp': 211.65456, 'rsi': 29.7, 'atr': 0.31366, 'risk': 1.62, 'note': 'broke 20h low 212.16400'}
+TAKE: {'sym': 'EURUSD', 'play': 'trend_pullback', 'sig': 'SELL', 'px': 1.12196, 'sl': 1.12327, 'tp': 1.11999, 'rsi': 41.6, 'atr': 0.00131, 'risk': 1.51, 'note': '4H down below EMA20'}

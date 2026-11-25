@@ -1,0 +1,16 @@
+{
+    "min_confidence_threshold": 80,
+    "standard_risk_percent": 0.01,
+    "giri_moderate_risk_percent": 0.0075,
+    "giri_high_alert_risk_percent": 0.005,
+    "default_atr_multiplier": 1.7,
+    "giri_atr_multiplier": 3.5,
+    "standard_time_stop_bars": 12,
+    "giri_time_stop_bars": 18,
+    "divergence_penalty": 15,
+    "atr_period": 14,
+    "gepa_version": "gen2_mut_385",
+    "atr_sl_multiplier": 1.6,
+    "atr_tp_multiplier": 3.2,
+    "gepa_last_optimization": "2026-07-28T17:13:13Z"
+}

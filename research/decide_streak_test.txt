@@ -1,0 +1,11 @@
+STREAK 6 (guard ON; min_score=4.0 when on; cool_syms_2h=-)
+LEARN_ADJ GBPUSD trend_pullback play=-1.0 sym=-1.5 total_adj=-1.75
+LEARN_ADJ USDJPY trend_pullback play=-1.0 sym=+0.0 total_adj=-1.0
+LEARN_ADJ GBPJPY trend_pullback play=-1.0 sym=+0.0 total_adj=-1.0
+UTC 2026-11-09 15:38 | NEWS_SRC forexfactory(faireconomy json)
+SENTIMENT {'dxy_24h%': -0.25, 'vix': 21.14, 'vix_24h%': -12.61, 'spy_24h%': -0.65, 'gold_24h%': 1.66, 'eur_24h%': 0.41, 'usd': 'usd_weak', 'risk': 'risk_on'}
+TAKE: {'sym': 'GBPJPY', 'play': 'trend_pullback', 'sig': 'BUY', 'px': 211.98801, 'sl': 211.72615, 'tp': 212.38079, 'risk': 1.78, 'tech_score': 3.5, 'fund_ok': True, 'event': 'next high: GBP GDP m/m @Thu 07:00Z', 'sent_align': 'yes', 'score': 4.0, 'decision': 'TAKE', 'reason': '4H up above EMA20'}
+SKIP: {'sym': 'GBPUSD', 'play': 'trend_pullback', 'sig': 'BUY', 'px': 1.34059, 'sl': 1.33948, 'tp': 1.34226, 'risk': 1.31, 'tech_score': 2.5, 'fund_ok': True, 'event': 'next high: USD CPI m/m @Tue 13:30Z', 'sent_align': 'yes', 'score': 3.75, 'decision': 'SKIP', 'reason': 'streak>=3: score 3.75 < top-tier 4.0'}
+SKIP: {'sym': 'USDJPY', 'play': 'trend_pullback', 'sig': 'BUY', 'px': 158.151, 'sl': 157.97238, 'tp': 158.41893, 'risk': 1.26, 'tech_score': 3.5, 'fund_ok': True, 'event': 'next high: USD CPI m/m @Tue 13:30Z', 'sent_align': 'neutral', 'score': 2.5, 'decision': 'SKIP', 'reason': 'streak>=3: need sentiment agree (sa=0)'}
+---
+TAKE 1

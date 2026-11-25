@@ -1,0 +1,29 @@
+== existing vpa.py patterns: RAW (enter next bar) vs CONFIRMED (enter after a confirming bar)
+absorb raw                 n= 1357 PF=0.815 wr=0.394 exp=$-0.112 | IS n=  628 PF=0.769 | OOS n=  729 PF=0.857
+absorb conf                n=  399 PF=0.812 wr=0.381 exp=$-0.138 | IS n=  184 PF=0.808 | OOS n=  215 PF=0.815
+brk_test raw               n=  985 PF=0.808 wr=0.388 exp=$-0.148 | IS n=  421 PF=0.812 | OOS n=  564 PF=0.805
+brk_test conf              n=  307 PF=0.784 wr=0.358 exp=$-0.195 | IS n=  123 PF=0.783 | OOS n=  184 PF=0.785
+climax raw                 n=   90 PF=0.738 wr=0.367 exp=$-0.267 | IS n=   41 PF=0.515 | OOS n=   49 PF=0.977
+climax conf                n=   22 PF=1.073 wr=0.455 exp=$+0.067 | IS n=   12 PF=0.607 | OOS n=   10 PF=1.977
+effort2 raw                n=   84 PF=0.943 wr=0.417 exp=$-0.056 | IS n=   43 PF=1.595 | OOS n=   41 PF=0.504
+effort2 conf               n=   10 PF=1.231 wr=0.500 exp=$+0.214 | IS n=    5 PF=1.661 | OOS n=    5 PF=0.926
+exhaust raw                n= 6668 PF=0.803 wr=0.333 exp=$-0.128 | IS n= 2834 PF=0.759 | OOS n= 3834 PF=0.839
+exhaust conf               n= 1814 PF=0.859 wr=0.331 exp=$-0.113 | IS n=  774 PF=0.805 | OOS n= 1040 PF=0.902
+no_demand raw              n=  382 PF=1.261 wr=0.513 exp=$+0.120 | IS n=  173 PF=1.183 | OOS n=  209 PF=1.336
+no_demand conf             n=  120 PF=0.885 wr=0.425 exp=$-0.070 | IS n=   52 PF=1.118 | OOS n=   68 PF=0.725
+no_supply raw              n=  524 PF=0.788 wr=0.397 exp=$-0.120 | IS n=  223 PF=0.754 | OOS n=  301 PF=0.815
+no_supply conf             n=  141 PF=0.740 wr=0.383 exp=$-0.171 | IS n=   60 PF=0.826 | OOS n=   81 PF=0.683
+shakeout raw               n= 1091 PF=0.728 wr=0.369 exp=$-0.246 | IS n=  485 PF=0.740 | OOS n=  606 PF=0.718
+shakeout conf              n=  289 PF=1.011 wr=0.436 exp=$+0.009 | IS n=  132 PF=0.885 | OOS n=  157 PF=1.127
+stopping raw               n= 1504 PF=0.795 wr=0.385 exp=$-0.179 | IS n=  641 PF=0.779 | OOS n=  863 PF=0.807
+stopping conf              n=  387 PF=0.778 wr=0.375 exp=$-0.217 | IS n=  165 PF=0.795 | OOS n=  222 PF=0.766
+test raw                   n=  248 PF=0.992 wr=0.444 exp=$-0.005 | IS n=   95 PF=0.816 | OOS n=  153 PF=1.119
+test conf                  n=   89 PF=1.058 wr=0.438 exp=$+0.042 | IS n=   31 PF=0.678 | OOS n=   58 PF=1.306
+upthrust raw               n=  906 PF=0.841 wr=0.398 exp=$-0.131 | IS n=  402 PF=0.840 | OOS n=  504 PF=0.842
+upthrust conf              n=  257 PF=0.814 wr=0.385 exp=$-0.171 | IS n=  102 PF=0.843 | OOS n=  155 PF=0.795
+valid_break raw            n= 3406 PF=0.886 wr=0.363 exp=$-0.100 | IS n= 1500 PF=0.893 | OOS n= 1906 PF=0.880
+valid_break conf           n=  658 PF=0.945 wr=0.371 exp=$-0.054 | IS n=  313 PF=1.021 | OOS n=  345 PF=0.879
+vcp raw                    n=  706 PF=0.842 wr=0.385 exp=$-0.157 | IS n=  344 PF=1.053 | OOS n=  362 PF=0.672
+vcp conf                   n=  157 PF=1.149 wr=0.459 exp=$+0.134 | IS n=   87 PF=1.197 | OOS n=   70 PF=1.091
+ALL raw                    n=17951 PF=0.829 wr=0.366 exp=$-0.128 | IS n= 7830 PF=0.821 | OOS n=10121 PF=0.834
+ALL conf                   n= 4650 PF=0.877 wr=0.367 exp=$-0.104 | IS n= 2040 PF=0.869 | OOS n= 2610 PF=0.883

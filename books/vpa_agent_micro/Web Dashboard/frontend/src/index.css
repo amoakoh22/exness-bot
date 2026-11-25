@@ -1,0 +1,105 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
+
+@import "tailwindcss";
+
+:root {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: #0a0e17;
+  color: #ffffff;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0a0e17 0%, #1a1f2e 100%);
+}
+
+.glass {
+  background: rgba(20, 25, 40, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glow-gold {
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+}
+
+.glow-cyan {
+  box-shadow: 0 0 20px rgba(0, 245, 255, 0.3);
+}
+
+.glow-red {
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+}
+
+.glow-green {
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+}
+
+/* --- AI ENGINE tab: live model-activity stream + ambient motion --- */
+@keyframes stream-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.animate-stream {
+  animation: stream-scroll 40s linear infinite;
+}
+.animate-stream:hover {
+  animation-play-state: paused;
+}
+
+@keyframes pulse-live {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(159, 255, 0, 0.5); }
+  50%      { opacity: 0.6; box-shadow: 0 0 0 5px rgba(159, 255, 0, 0); }
+}
+.pulse-live {
+  animation: pulse-live 1.8s ease-in-out infinite;
+}
+
+/* Floating "brain" snippet bubbles — drift gently, pause on hover to read */
+@keyframes brain-float {
+  0%   { transform: translateY(0px); }
+  50%  { transform: translateY(-11px); }
+  100% { transform: translateY(0px); }
+}
+.brain-bubble {
+  animation: brain-float var(--dur, 6s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform;
+  transition: box-shadow .2s ease, border-color .2s ease, transform .2s ease;
+}
+.brain-field:hover .brain-bubble {
+  animation-play-state: paused;
+}
+.brain-bubble:hover {
+  z-index: 30;
+  transform: translateY(0) scale(1.03);
+  border-color: rgba(159, 255, 0, 0.45) !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
+}
+.brain-bubble .bubble-full { display: none; }
+.brain-bubble:hover .bubble-full { display: block; }
+.brain-bubble:hover .bubble-clip {
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  display: block;
+}
+.bubble-clip {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+@keyframes grid-pan {
+  from { background-position: 0 0; }
+  to   { background-position: 44px 44px; }
+}
+.engine-grid {
+  background-image:
+    linear-gradient(rgba(159, 255, 0, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(159, 255, 0, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  animation: grid-pan 8s linear infinite;
+}

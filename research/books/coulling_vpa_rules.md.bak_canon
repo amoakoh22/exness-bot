@@ -1,0 +1,41 @@
+# VPA rules as implemented in /workspace/vpa.py
+
+> **PROVENANCE WARNING (read first).** The zip with Samuel's books (…/attachments/01M71SR5BND16MC422NWMCB4FS.zip)
+> was **not reachable from the box** when this was written (the agent-store path does not exist; the `attachments/` dir is
+> missing, `Read` refuses .zip, nothing on disk matches). So **no book was read and there are no chapter/page citations.**
+> These rules are the standard Wyckoff / Coulling "Volume Price Analysis" canon (three laws: supply & demand, effort vs
+> result, cause & effect; the volume-price anomalies: stopping volume, climaxes, no demand / no supply, tests, upthrust,
+> shakeout, effort-without-result, validation) written as numbers by me. When the zip arrives, run
+> `/workspace/books/extract_books.sh <zip>`, then re-read Coulling and replace every "(canon)" tag below with
+> chapter/page and adjust thresholds to her wording. Thresholds are my choices, not hers.
+
+Volume = Dukascopy 1H candle volume (feed activity ≈ tick volume; Coulling uses tick volume for FX too).
+Definitions (bar i, uses data ≤ i): `vr` = volume / mean volume of the same hour-of-day over the previous 20 sessions
+(removes the Asia-quiet / London-NY-busy cycle); `sr` = bar range / 20-bar mean range; `cp` = (close-low)/range;
+`lw`,`uw` = lower/upper wick fraction; `ret10` = prior-10-bar move in ATRs; `trend` = 4H EMA50>EMA200 (+1/-1, last completed 4H bar).
+Signal bar = last completed 1H bar; entry = live price (next bar). Stop = beyond the signal pivot (-1 pip), then the stopfix
+geometry (floor 8 pips + 2-pip spread allowance, ≤$2 at 0.01 lots, TP ≥ 1.2×stop). TP = R × base stop.
+
+| playbook | side | rule (all must hold) | stop ref | R |
+|---|---|---|---|---|
+| vpa_stopping | BUY | ret10 ≤ -1.0, vr ≥ 1.8, cp ≥ 0.5, lower wick ≥ 0.35, sr ≥ 0.8 (heavy volume in a downtrend, bar closes off the low = absorption) (canon: "stopping volume") | bar low | 1.5 |
+| | SELL | mirror: ret10 ≥ 1.0, vr ≥ 1.8, cp ≤ 0.5, upper wick ≥ 0.35 | bar high | |
+| vpa_climax | BUY | bar i-1 = selling climax (ret10 ≤ -1.5, sr ≥ 1.3, vr ≥ 2.2, down bar); bar i = up bar closing above i-1's midpoint on lower volume than i-1 (canon: "selling/buying climax" + confirmation) | min low(i-1,i) | 1.5 |
+| | SELL | mirror (buying climax) | max high | |
+| vpa_no_demand | SELL | up bar, sr ≤ 0.6, vr ≤ 0.6, volume < previous two bars, close within 0.3 ATR of 20-bar high (low-volume up bar at resistance) (canon: "no demand") | max high of last 3 | 1.5 |
+| vpa_no_supply | BUY | mirror: down bar, same volume/spread test, close within 0.3 ATR of 20-bar low (canon: "no supply") | min low of last 3 | 1.5 |
+| vpa_test | BUY | low < 10-bar low, vr ≤ 0.8, cp ≥ 0.5, and a stopping-volume BUY bar occurred 2–19 bars ago (low-volume re-test of the stopped area) (canon: "test") | bar low | 1.5 |
+| | SELL | mirror | bar high | |
+| vpa_upthrust | SELL | high > 20-bar high, close back below it, cp ≤ 0.4, vr ≥ 1.5 (trap above resistance) (canon: "upthrust") | bar high | 1.5 |
+| vpa_shakeout | BUY | low < 20-bar low, close back above it, cp ≥ 0.6, vr ≥ 1.5 (canon: "shakeout/spring") | bar low | 1.5 |
+| vpa_absorb | SELL | up bar, vr ≥ 1.8 but sr ≤ 0.7 (big effort, small result) with close within 1 ATR of 20-bar high (canon: "effort vs result" anomaly) | max high of last 2 | 1.5 |
+| | BUY | mirror at 20-bar low, down bar | min low of last 2 | 1.5 |
+| vpa_valid_break | BUY | close > 20-bar high, vr ≥ 1.3, sr ≥ 1.2, cp ≥ 0.7, 4H trend up (price and volume agree = validated move) (canon: "validation") | close - 0.75 ATR | 1.8 |
+| | SELL | mirror, 4H trend down | close + 0.75 ATR | |
+
+Multi-timeframe: 4H trend is the context filter (used by `valid_break` and
+for +0.5 score when aligned); 15m context is not used.
+Not implemented (needs book wording): trend-line/moving-average VPA, accumulation/distribution phase labelling, bar-by-bar
+"volume-price agreement" divergence scoring, Coulling's specific stop/target placement (I use pivot stops + fixed R).
+Scoring: vpa_score = 2.0, +0.5 if 4H trend aligned, +0.5 if vr ≥ 2.5 on extreme-volume patterns (−0.5 for valid_break against 4H trend);
+decide.py adds +0.5 if RSI 40–60, sentiment ×1.5 and learn adj (new playbooks 0; pooled `vpa` family score used until a pattern has 3 own trades).

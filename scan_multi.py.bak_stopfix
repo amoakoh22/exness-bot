@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Read-only signals: skip technical stops costing >$2 at 0.01 lots, including spread."""
+import yfinance as yf
+import pandas as pd
+import math
+
+SY = {
+    'EURUSD': (['EURUSD=X'], 1e-4),
+    'GBPUSD': (['GBPUSD=X'], 1e-4),
+    'USDJPY': (['JPY=X'], 1e-2),
+    'AUDUSD': (['AUDUSD=X'], 1e-4),
+    'NZDUSD': (['NZDUSD=X'], 1e-4),
+    'USDCAD': (['CAD=X'], 1e-4),
+    'EURJPY': (['EURJPY=X'], 1e-2),
+    'GBPJPY': (['GBPJPY=X'], 1e-2),
+    'XAUUSD': (['GC=F', 'XAUUSD=X'], 0.1),
+}
+MAX_RISK = 2.0
+FX_SPREAD_PIPS = 2.0  # Conservative allowance; not a live broker spread quote.
+GOLD_SPREAD = 0.30
+_USDJPY_RATE = None  # Per-process snapshot, populated from this run's price data.
+
+
+def usd_per_unit(s, p):
+    """USD per 1.0 price move at 0.01 lots (1000 FX base units / 1 oz gold)."""
+    global _USDJPY_RATE
+    if not math.isfinite(p) or p <= 0:
+        raise ValueError('invalid price for USD-risk conversion')
+    if s == 'XAUUSD':
+        return 1.0
+    if s in ('USDJPY', 'USDCAD'):
+        return 1000.0 / p
+    if s.endswith('JPY'):
+        # EURJPY/GBPJPY PnL is JPY: convert with USDJPY, NEVER the cross price.
+        if _USDJPY_RATE is None:
+            d = get(SY['USDJPY'][0])
+            if d is None or d.Close.dropna().empty:
+                raise ValueError('USDJPY conversion unavailable; skipping JPY cross')
+            _USDJPY_RATE = float(d.Close.dropna().iloc[-1])
+        if not math.isfinite(_USDJPY_RATE) or _USDJPY_RATE <= 0:
+            raise ValueError('invalid USDJPY conversion; skipping JPY cross')
+        return 1000.0 / _USDJPY_RATE
+    if s not in SY or not s.endswith('USD'):
+        raise ValueError('unsupported quote currency for USD-risk conversion')
+    return 1000.0
+
+
+def spread_price(sym):
+    """Full spread allowance in price units, charged once to estimated stop risk."""
+    return GOLD_SPREAD if sym == 'XAUUSD' else FX_SPREAD_PIPS * SY[sym][1]
+
+
+def risk_usd(sym, px, sl):
+    if not math.isfinite(sl) or sl <= 0:
+        raise ValueError('invalid stop price')
+    return (abs(px - sl) + spread_price(sym)) * usd_per_unit(sym, px)
+
+def get(ts):
+    for t in ts:
+        d = yf.download(t, interval='1h', period='120d', progress=False, auto_adjust=False)
+        if len(d):
+            d.columns = [c[0] if isinstance(c, tuple) else c for c in d.columns]
+            return d
+
+def atr_rsi(d):
+    c = d.Close
+    dl = c.diff()
+    g = dl.clip(lower=0).ewm(alpha=1/14, adjust=False).mean()
+    l = (-dl.clip(upper=0)).ewm(alpha=1/14, adjust=False).mean()
+    rsi = (100 - 100 / (1 + g / l)).iloc[-1]
+    tr = pd.concat([d.High - d.Low, (d.High - c.shift()).abs(), (d.Low - c.shift()).abs()], axis=1).max(axis=1)
+    atr = tr.ewm(alpha=1/14, adjust=False).mean().iloc[-1]
+    return float(c.iloc[-1]), float(rsi), float(atr), c, d
+
+def clip_sl_tp(sym, side, px, sl, tp):
+    """Legacy name retained for callers: NEVER clip/squeeze the technical stop.
+
+    Preserve the existing minimum 1:1.2 technical TP rule. Return the true
+    spread-inclusive risk; mk() rejects unaffordable candidates instead.
+    """
+    if side not in ('BUY', 'SELL') or not math.isfinite(tp) or tp <= 0:
+        raise ValueError('invalid order geometry')
+    dist = px - sl if side == 'BUY' else sl - px
+    if dist <= 0:
+        raise ValueError('stop must be on the loss side of entry')
+    if side == 'BUY':
+        tp = max(tp, px + 1.2 * dist)
+    else:
+        tp = min(tp, px - 1.2 * dist)
+    return sl, tp, risk_usd(sym, px, sl)
+
+
+def mk(sym, play, side, px, sl, tp, rsi, atr, note):
+    # Gate on the exact rounded levels emitted to the routine, BEFORE rounding dollars.
+    px, sl, tp = round(px, 5), round(sl, 5), round(tp, 5)
+    sl, tp, risk = clip_sl_tp(sym, side, px, sl, tp)
+    if not math.isfinite(risk) or risk > MAX_RISK + 1e-9:
+        return None
+    return {
+        'sym': sym, 'play': play, 'sig': side, 'px': px,
+        'sl': sl, 'tp': round(tp, 5), 'rsi': round(rsi, 1),
+        'atr': round(atr, 5), 'risk': round(risk, 2), 'note': note,
+    }
+
+def scan(sym, ts, pip):
+    global _USDJPY_RATE
+    d0 = get(ts)
+    if d0 is None:
+        return []
+    px, rsi, atr, c, d = atr_rsi(d0)
+    if sym == 'USDJPY':
+        _USDJPY_RATE = px
+    h4 = d.resample('4h').agg({'Open': 'first', 'High': 'max', 'Low': 'min', 'Close': 'last'}).dropna()
+    if len(h4) < 50:
+        return []
+    e50 = h4.Close.ewm(span=50, adjust=False).mean().iloc[-1]
+    e200 = h4.Close.ewm(span=200, adjust=False).mean().iloc[-1]
+    e20 = c.ewm(span=20, adjust=False).mean().iloc[-1]
+    trend = 'UP' if e50 > e200 else 'DOWN'
+    hi20 = float(d.High.rolling(20).max().iloc[-2])
+    lo20 = float(d.Low.rolling(20).min().iloc[-2])
+    atr_series = pd.concat([
+        d.High - d.Low, (d.High - c.shift()).abs(), (d.Low - c.shift()).abs()
+    ], axis=1).max(axis=1).ewm(alpha=1/14, adjust=False).mean()
+    atr_expand = atr > float(atr_series.iloc[-20:].mean()) * 1.1
+    dist = abs(px - e20)
+    out = []
+
+    if trend == 'UP' and px >= e20 and 30 <= rsi <= 70:
+        r = mk(sym, 'trend_pullback', 'BUY', px, px - max(8*pip, atr), px + 1.5*max(8*pip, atr), rsi, atr, f'4H up above EMA20')
+        if r: out.append(r)
+    if trend == 'DOWN' and px <= e20 and 30 <= rsi <= 70:
+        r = mk(sym, 'trend_pullback', 'SELL', px, px + max(8*pip, atr), px - 1.5*max(8*pip, atr), rsi, atr, f'4H down below EMA20')
+        if r: out.append(r)
+
+    if px > hi20 and rsi >= 52:
+        r = mk(sym, 'breakout', 'BUY', px, px - max(8*pip, 0.75*atr), px + 1.8*max(8*pip, 0.75*atr), rsi, atr, f'broke 20h high {hi20:.5f}')
+        if r: out.append(r)
+    if px < lo20 and rsi <= 48:
+        r = mk(sym, 'breakout', 'SELL', px, px + max(8*pip, 0.75*atr), px - 1.8*max(8*pip, 0.75*atr), rsi, atr, f'broke 20h low {lo20:.5f}')
+        if r: out.append(r)
+
+    if rsi <= 30 and dist >= 0.5 * atr:
+        r = mk(sym, 'mean_revert', 'BUY', px, px - max(10*pip, 0.8*atr), e20, rsi, atr, f'RSI {rsi:.0f} stretched below EMA20')
+        if r and r['tp'] > px: out.append(r)
+    if rsi >= 70 and dist >= 0.5 * atr:
+        r = mk(sym, 'mean_revert', 'SELL', px, px + max(10*pip, 0.8*atr), e20, rsi, atr, f'RSI {rsi:.0f} stretched above EMA20')
+        if r and r['tp'] < px: out.append(r)
+
+    if atr_expand:
+        last = float(c.iloc[-1] - c.iloc[-2])
+        if last > 0 and rsi >= 48:
+            r = mk(sym, 'impulse', 'BUY', px, px - max(8*pip, 0.7*atr), px + 1.6*max(8*pip, 0.7*atr), rsi, atr, 'ATR expanding up')
+            if r: out.append(r)
+        if last < 0 and rsi <= 52:
+            r = mk(sym, 'impulse', 'SELL', px, px + max(8*pip, 0.7*atr), px - 1.6*max(8*pip, 0.7*atr), rsi, atr, 'ATR expanding down')
+            if r: out.append(r)
+
+    return out
+
+all_sigs = []
+for s, v in SY.items():
+    try:
+        all_sigs.extend(scan(s, *v))
+    except Exception as e:
+        print('ERR', s, e)
+
+prio = {'breakout': 0, 'impulse': 1, 'mean_revert': 2, 'trend_pullback': 3}
+valid = sorted(all_sigs, key=lambda r: (prio.get(r['play'], 9), r['risk'], abs(r['rsi'] - 50)))
+seen = set()
+best = []
+for r in valid:
+    if r['sym'] in seen:
+        continue
+    # skip technically tight stops (<0.25 ATR); stops are never risk-clipped
+    if abs(r['px'] - r['sl']) < 0.25 * r['atr']:
+        continue
+    seen.add(r['sym'])
+    best.append(r)
+
+print('ALL_CANDIDATES', len(all_sigs))
+for r in all_sigs:
+    print(r)
+print('---')
+if best:
+    print('TAKE', len(best))
+    for r in best:
+        print('TAKE:', r)
+else:
+    print('NO TRADE')

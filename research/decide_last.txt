@@ -1,0 +1,9 @@
+VPA fetched 9 symbols in 9.8s; latest 1H bar 2026-11-25 20:00:00+00:00; 1 candidates
+VPA_CANDIDATES 1 [('EURJPY', 'vpa_exhaust', 'SELL')]
+STREAK 3 (guard ON; min_score=4.0 when on; cool_syms_2h=-)
+LEARN_ADJ EURJPY vpa_exhaust play=+0.0 sym=+1.0 total_adj=+0.5
+UTC 2026-11-25 21:38 | NEWS_SRC forexfactory(faireconomy json)
+SENTIMENT {'dxy_24h%': -0.11, 'vix': 28.32, 'vix_24h%': -0.11, 'spy_24h%': 2.38, 'gold_24h%': 1.82, 'eur_24h%': 0.1, 'usd': 'usd_weak', 'risk': 'risk_on'}
+SKIP: {'sym': 'EURJPY', 'play': 'vpa_exhaust', 'sig': 'SELL', 'px': 174.7, 'sl': 174.892, 'tp': 174.326, 'sl_pips': 20.2, 'tp_pips': 36.4, 'sl_atr': 0.86, 'risk': 1.27, 'tech_score': 1.5, 'fund_ok': True, 'event': 'no high-impact ahead', 'sent_align': 'no', 'score': 0.5, 'decision': 'SKIP', 'reason': 'sentiment conflict'}
+---
+NO TRADE

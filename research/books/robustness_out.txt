@@ -1,0 +1,43 @@
+RANDOM control (R=1.5)     n=28874 PF=0.816 wr=0.388 exp=$-0.142 | IS n=13468 PF=0.795 | OOS n=15406 PF=0.836
+c_stop_seq full  PF 5/50/95%: [0.696 0.875 1.113]  OOS: [0.825 1.121 1.533]
+by year
+  2018 2018                       n=   15 PF=0.096 wr=0.067 exp=$-1.437 | IS n=   15 PF=0.096 | OOS n=    0 PF=nan
+  2019 2019                       n=   20 PF=0.980 wr=0.350 exp=$-0.016 | IS n=   20 PF=0.980 | OOS n=    0 PF=nan
+  2020 2020                       n=   31 PF=0.813 wr=0.387 exp=$-0.190 | IS n=   31 PF=0.813 | OOS n=    0 PF=nan
+  2021 2021                       n=   22 PF=0.484 wr=0.273 exp=$-0.616 | IS n=   22 PF=0.484 | OOS n=    0 PF=nan
+  2022 2022                       n=   13 PF=1.508 wr=0.538 exp=$+0.402 | IS n=    4 PF=3.518 | OOS n=    9 PF=1.132
+  2023 2023                       n=   14 PF=0.944 wr=0.429 exp=$-0.051 | IS n=    0 PF=nan | OOS n=   14 PF=0.944
+  2024 2024                       n=   25 PF=0.880 wr=0.400 exp=$-0.103 | IS n=    0 PF=nan | OOS n=   25 PF=0.880
+  2025 2025                       n=   33 PF=1.539 wr=0.515 exp=$+0.399 | IS n=    0 PF=nan | OOS n=   33 PF=1.539
+  2026 2026                       n=   45 PF=1.049 wr=0.444 exp=$+0.038 | IS n=    0 PF=nan | OOS n=   45 PF=1.049
+by symbol
+  AUDUSD AUDUSD                     n=   34 PF=1.176 wr=0.471 exp=$+0.149 | IS n=   17 PF=0.740 | OOS n=   17 PF=1.804
+  EURJPY EURJPY                     n=   14 PF=1.034 wr=0.429 exp=$+0.031 | IS n=    7 PF=0.982 | OOS n=    7 PF=1.092
+  EURUSD EURUSD                     n=   27 PF=0.695 wr=0.370 exp=$-0.301 | IS n=   15 PF=0.445 | OOS n=   12 PF=1.108
+  GBPJPY GBPJPY                     n=    4 PF=0.715 wr=0.250 exp=$-0.272 | IS n=    1 PF=0.000 | OOS n=    3 PF=1.376
+  GBPUSD GBPUSD                     n=   16 PF=0.794 wr=0.375 exp=$-0.211 | IS n=    1 PF=0.000 | OOS n=   15 PF=0.889
+  NZDUSD NZDUSD                     n=   51 PF=1.158 wr=0.431 exp=$+0.131 | IS n=   18 PF=0.539 | OOS n=   33 PF=1.716
+  USDCAD USDCAD                     n=   46 PF=0.542 wr=0.304 exp=$-0.449 | IS n=   17 PF=0.915 | OOS n=   29 PF=0.345
+  USDJPY USDJPY                     n=   25 PF=0.931 wr=0.440 exp=$-0.068 | IS n=   15 PF=0.592 | OOS n=   10 PF=1.966
+  XAUUSD XAUUSD                     n=    1 PF=0.000 wr=0.000 exp=$-1.753 | IS n=    1 PF=0.000 | OOS n=    0 PF=nan
+shakeout_conf full PF 5/50/95%: [0.82  1.009 1.233]  OOS: [0.85  1.12  1.481]
+by year
+  2018 2018                       n=   29 PF=0.418 wr=0.241 exp=$-0.663 | IS n=   29 PF=0.418 | OOS n=    0 PF=nan
+  2019 2019                       n=   30 PF=0.656 wr=0.333 exp=$-0.331 | IS n=   30 PF=0.656 | OOS n=    0 PF=nan
+  2020 2020                       n=   32 PF=1.442 wr=0.531 exp=$+0.337 | IS n=   32 PF=1.442 | OOS n=    0 PF=nan
+  2021 2021                       n=   34 PF=1.206 wr=0.471 exp=$+0.156 | IS n=   34 PF=1.206 | OOS n=    0 PF=nan
+  2022 2022                       n=   14 PF=1.073 wr=0.429 exp=$+0.068 | IS n=    7 PF=0.920 | OOS n=    7 PF=1.225
+  2023 2023                       n=   23 PF=0.855 wr=0.435 exp=$-0.127 | IS n=    0 PF=nan | OOS n=   23 PF=0.855
+  2024 2024                       n=   38 PF=1.257 wr=0.500 exp=$+0.204 | IS n=    0 PF=nan | OOS n=   38 PF=1.257
+  2025 2025                       n=   37 PF=1.320 wr=0.514 exp=$+0.253 | IS n=    0 PF=nan | OOS n=   37 PF=1.320
+  2026 2026                       n=   52 PF=1.015 wr=0.423 exp=$+0.013 | IS n=    0 PF=nan | OOS n=   52 PF=1.015
+by symbol
+  AUDUSD AUDUSD                     n=   43 PF=1.180 wr=0.442 exp=$+0.148 | IS n=   19 PF=1.502 | OOS n=   24 PF=0.993
+  EURJPY EURJPY                     n=   24 PF=0.931 wr=0.417 exp=$-0.063 | IS n=   13 PF=0.617 | OOS n=   11 PF=1.440
+  EURUSD EURUSD                     n=   33 PF=1.387 wr=0.515 exp=$+0.282 | IS n=   16 PF=1.107 | OOS n=   17 PF=1.718
+  GBPJPY GBPJPY                     n=   13 PF=0.569 wr=0.308 exp=$-0.482 | IS n=    6 PF=0.543 | OOS n=    7 PF=0.597
+  GBPUSD GBPUSD                     n=   13 PF=0.784 wr=0.462 exp=$-0.193 | IS n=    4 PF=1.000 | OOS n=    9 PF=0.707
+  NZDUSD NZDUSD                     n=   73 PF=1.204 wr=0.466 exp=$+0.158 | IS n=   31 PF=1.024 | OOS n=   42 PF=1.352
+  USDCAD USDCAD                     n=   53 PF=0.782 wr=0.377 exp=$-0.193 | IS n=   20 PF=0.678 | OOS n=   33 PF=0.855
+  USDJPY USDJPY                     n=   35 PF=0.974 wr=0.457 exp=$-0.025 | IS n=   21 PF=0.797 | OOS n=   14 PF=1.260
+  XAUUSD XAUUSD                     n=    2 PF=0.000 wr=0.000 exp=$-1.568 | IS n=    2 PF=0.000 | OOS n=    0 PF=nan

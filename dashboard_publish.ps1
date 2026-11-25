@@ -26,7 +26,11 @@ $changes = git status --porcelain
 if ($changes) {
     $ts = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
     git commit -q -m "Sync Boom terminal ($ts)"
+    $ErrorActionPreference = "Continue"
     git push -u origin main --force-with-lease 2>&1 | Out-Null
+    $rc = $LASTEXITCODE
+    $ErrorActionPreference = "Stop"
+    if ($rc -ne 0) { throw "git push to boom-terminal failed with exit code $rc" }
     Write-Output "PUBLISHED: $ts"
 } else {
     Write-Output "PUBLISHED: no changes"

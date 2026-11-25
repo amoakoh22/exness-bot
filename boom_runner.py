@@ -64,20 +64,58 @@ def notify(title: str, body: str) -> None:
         log(f"NTFY_WARN: {ex}")
 
 
+def load_dotenv(path: Path) -> None:
+    """Load key=value pairs from a gitignored .env file without overriding OS env vars."""
+    if not path.exists():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k = k.strip()
+        v = v.strip().strip('"').strip("'")
+        if k and v and k not in os.environ:
+            os.environ[k] = v
+
+
 def attach_mt5() -> bool:
-    for attempt in range(2):
-        if mt5.initialize():
-            info = mt5.account_info()
-            if info and info.login == EXPECTED_LOGIN:
-                return True
-        for p in CANDIDATE_MT5_PATHS:
-            if p and os.path.exists(p) and mt5.initialize(path=p):
+    """Attach to Exness MT5 (#223914937) with multi-instance isolation and env-var auto-login fallback."""
+    load_dotenv(BOOM_ROOT / ".env")
+    login_id = int(os.environ.get("EXNESS_MT5_LOGIN") or EXPECTED_LOGIN)
+    password = os.environ.get("EXNESS_MT5_PASSWORD", "")
+    server = os.environ.get("EXNESS_MT5_SERVER", "Exness-MT5Real30")
+    portable = os.environ.get("EXNESS_MT5_PORTABLE", "0") == "1"
+
+    # Prefer explicit Exness path first so we never collide with Blue Guardian MT5
+    paths = [p for p in CANDIDATE_MT5_PATHS if p and os.path.exists(p)]
+    targets = paths + [None]
+
+    for attempt in range(3):
+        for p in targets:
+            kw = {"portable": True} if (p and portable) else {}
+            ok = mt5.initialize(path=p, **kw) if p else mt5.initialize()
+            if ok:
                 info = mt5.account_info()
-                if info and info.login == EXPECTED_LOGIN:
+                if info and info.login == login_id:
                     return True
-        mt5.shutdown()
-        if attempt == 0:
-            time.sleep(3)
+                # If terminal is open on no/wrong session and env password is set, try explicit login on this path
+                if p and password:
+                    if mt5.login(login=login_id, password=password, server=server):
+                        info = mt5.account_info()
+                        if info and info.login == login_id:
+                            log(f"MT5_AUTO_LOGIN: re-authenticated #{login_id} on {p}")
+                            return True
+            elif p and password:
+                # Direct initialize with credentials from env (never logged)
+                if mt5.initialize(path=p, login=login_id, password=password, server=server, **kw):
+                    info = mt5.account_info()
+                    if info and info.login == login_id:
+                        log(f"MT5_AUTO_LOGIN: initialized & logged in #{login_id} on {p}")
+                        return True
+            mt5.shutdown()
+        if attempt < 2:
+            time.sleep(3 * (attempt + 1))
     return False
 
 

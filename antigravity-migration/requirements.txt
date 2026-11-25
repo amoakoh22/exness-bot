@@ -1,0 +1,7 @@
+# Exness Bot (Boom) — Python deps
+# MetaTrader5 is Windows-only (official wheel). Install it on the PC, not on the Linux box.
+yfinance>=1.8.0
+pandas>=2.0
+numpy>=1.26
+dukascopy_python>=6.0.0
+MetaTrader5>=5.0.45

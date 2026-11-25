@@ -4,6 +4,8 @@ __pycache__/
 .env
 logs/
 research/daily_summary_state.json
+research/decide_last.txt
+research/decide_takes.json
 accounts_config.json
 ntfy_topic.txt
 secret/

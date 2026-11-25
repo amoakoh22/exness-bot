@@ -20,12 +20,19 @@ It learns from every closed trade. `journal_append.py` writes the journal; `lear
 
 **Execution on the PC (target):** the already-installed **MT5 desktop** terminal, ideally via the Windows-only `MetaTrader5` Python package, so orders are placed by code rather than screen-clicking. Login should attach to the already-running, already-signed-in terminal. Never hardcode the account password.
 
-## Current state (as of the 16 Nov 2026 07:27 GMT / Africa/Accra daily summary)
+## Deployment status (Windows PC, live since 25 Nov 2026)
 
-Re-read balance, equity, and open positions from MT5 at first run on the PC. Do not assume the figures below are still live.
+The bot now runs on the Windows PC against MT5 desktop (account #223914937, server Exness-MT5Real30). The box/Grok Bot sections further down are kept as history.
 
-- Balance about **$29.08**, equity about **$29.53**.
-- Journal: **68** closed trades, 34 wins and 34 losses, net **+$9.03**.
+- Runner: `boom_runner.py` via `run_boom.ps1` (Task Scheduler `Exness-Bot-Boom-247`, hourly at :10, FX market hours only). `--dry-run` places nothing.
+- Resilience: `watchdog.ps1` every 5 min restarts only the Exness `terminal64.exe` (matched by exact path, so other MT5 instances such as the prop-firm terminal are untouched). `Exness-Bot-MT5-Autostart` starts MT5 at logon.
+- Credentials: Windows DPAPI vault outside the repo (`vault_set.ps1` once, `vault_load.ps1` at run time). `.env.example` lists variable names only.
+- Live numbers are NOT kept in this README. Read them from MT5, `logs/boom_runner.log`, and `research/trade_journal.jsonl`.
+
+## Historical snapshot (16 Nov 2026 07:27 GMT, Grok Bot era; outdated)
+
+- Balance was about $29.08, equity about $29.53.
+- Journal then: 68 closed trades, 34 wins and 34 losses, net +$9.03. (After the 25 Nov catch-up from MT5 history the journal has 122 trades, 60 wins, net +$19.87.)
 - Entry gate (`research/ENTRY_GATE.json`) is **enabled** (Samuel's 10 Nov 2026 order to trade live).
 - Last known open positions (tickets and levels must be confirmed in MT5):
   - EURUSD sell **154379763**, entry 1.10212, SL 1.10313, TP 1.10072, opened 16 Nov 2026 00:34 GMT, trend pullback, risk about $1.01.

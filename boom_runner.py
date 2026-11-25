@@ -527,6 +527,50 @@ def main() -> int:
         log("QUIET")
         (LOGS / "last_run.txt").write_text("QUIET\n", encoding="utf-8")
 
+    if not args.dry_run:
+        try:
+            import dashboard_build
+            snap = None
+            if attach_mt5():
+                try:
+                    info = mt5.account_info()
+                    pos_list = []
+                    for p in mt5.positions_get() or []:
+                        pos_list.append({
+                            "sym": strip_suffix(p.symbol),
+                            "side": "BUY" if p.type == mt5.POSITION_TYPE_BUY else "SELL",
+                            "volume": p.volume,
+                            "open": p.price_open,
+                            "current": p.price_current,
+                            "sl": p.sl,
+                            "tp": p.tp,
+                            "profit": round(p.profit, 2),
+                        })
+                    if info:
+                        snap = {"balance": float(info.balance), "equity": float(info.equity), "margin_free": float(info.margin_free), "positions": pos_list}
+                finally:
+                    mt5.shutdown()
+            status = "QUIET"
+            if any(e.startswith("HARD_STOP") for e in events):
+                status = "HARD_STOP"
+            elif events:
+                status = "EVENT"
+            dashboard_build.record_run(
+                {"ts": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "status": status, "events": events, "log": []},
+                snap,
+            )
+            pub_script = BOOM_ROOT / "dashboard_publish.ps1"
+            if pub_script.exists():
+                subprocess.run(
+                    ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(pub_script)],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+        except Exception as ex:
+            log(f"DASHBOARD_WARN: {ex}")
+
     return 0
 
 

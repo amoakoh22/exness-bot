@@ -436,6 +436,27 @@ def in_fx_market_hours(now: dt.datetime) -> bool:
     return False
 
 
+def publish_dashboard(now: dt.datetime, status: str, events: list[str], snap: dict | None) -> None:
+    """Record run into dashboard/data/data.json and push to boom-terminal GitHub Pages."""
+    try:
+        import dashboard_build
+        dashboard_build.record_run(
+            {"ts": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "status": status, "events": events, "log": []},
+            snap,
+        )
+        pub_script = BOOM_ROOT / "dashboard_publish.ps1"
+        if pub_script.exists():
+            subprocess.run(
+                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(pub_script)],
+                check=False,
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+    except Exception as ex:
+        log(f"DASHBOARD_WARN: {ex}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true", help="Run full pipeline without placing orders or mutating journal")
@@ -454,9 +475,12 @@ def main() -> int:
         msg = "HUMAN_NEEDED: MT5 initialize failed or wrong account (expected #223914937). Sign into MT5 desktop."
         log(msg)
         notify("Exness Bot: Sign-in needed", msg)
+        if not args.dry_run:
+            publish_dashboard(now, "HUMAN_NEEDED", [msg], None)
         return 1
 
     events = []
+    snap = None
     try:
         info = mt5.account_info()
         balance, equity = float(info.balance), float(info.equity)
@@ -477,31 +501,39 @@ def main() -> int:
             elif len(positions) >= MAX_OPEN_SLOTS:
                 log(f"Slots full ({len(positions)}/{MAX_OPEN_SLOTS}); skipping new entries.")
             else:
-                proc = subprocess.run(
-                    [sys.executable, str(BOOM_ROOT / "decide.py")],
-                    capture_output=True,
-                    text=True,
-                    cwd=str(BOOM_ROOT),
-                )
-                decide_out = (proc.stdout or "") + (proc.stderr or "")
-                (RESEARCH / "decide_last.txt").write_text(decide_out, encoding="utf-8")
-                if proc.returncode != 0:
-                    log(f"DECIDE_ERR rc={proc.returncode}")
-                else:
-                    takes_doc = load_json(RESEARCH / "decide_takes.json", {"takes": []})
-                    takes = takes_doc.get("takes", [])
-                    log(f"decide.py returned {len(takes)} TAKE(s)")
-                    for t in takes:
-                        if len(open_syms) >= MAX_OPEN_SLOTS:
-                            break
-                        if t["sym"] in open_syms:
-                            log(f"SKIP {t['sym']}: already open")
-                            continue
-                        ev = execute_take(t, args.dry_run)
-                        if ev:
-                            events.append(ev)
-                            if ev.startswith("OPEN ") or ev.startswith("WOULD_OPEN "):
-                                open_syms.add(t["sym"])
+                try:
+                    proc = subprocess.run(
+                        [sys.executable, str(BOOM_ROOT / "decide.py")],
+                        capture_output=True,
+                        text=True,
+                        cwd=str(BOOM_ROOT),
+                        timeout=180,
+                    )
+                    decide_out = (proc.stdout or "") + (proc.stderr or "")
+                    (RESEARCH / "decide_last.txt").write_text(decide_out, encoding="utf-8")
+                    if proc.returncode != 0:
+                        err_msg = f"DECIDE_ERR rc={proc.returncode}"
+                        log(err_msg)
+                        events.append(err_msg)
+                    else:
+                        takes_doc = load_json(RESEARCH / "decide_takes.json", {"takes": []})
+                        takes = takes_doc.get("takes", [])
+                        log(f"decide.py returned {len(takes)} TAKE(s)")
+                        for t in takes:
+                            if len(open_syms) >= MAX_OPEN_SLOTS:
+                                break
+                            if t["sym"] in open_syms:
+                                log(f"SKIP {t['sym']}: already open")
+                                continue
+                            ev = execute_take(t, args.dry_run)
+                            if ev:
+                                events.append(ev)
+                                if ev.startswith("OPEN ") or ev.startswith("WOULD_OPEN "):
+                                    open_syms.add(t["sym"])
+                except subprocess.TimeoutExpired:
+                    err_msg = "DECIDE_TIMEOUT: decide.py exceeded 180s"
+                    log(err_msg)
+                    events.append(err_msg)
 
         sent_line = "SENTIMENT: n/a"
         dlast = RESEARCH / "decide_last.txt"
@@ -514,6 +546,24 @@ def main() -> int:
         summary = maybe_daily_summary(now, balance, equity, sent_line, args.dry_run)
         if summary:
             events.append(summary)
+
+        if not args.dry_run:
+            info2 = mt5.account_info()
+            pos_list = [
+                {
+                    "sym": strip_suffix(p.symbol),
+                    "side": "BUY" if p.type == mt5.POSITION_TYPE_BUY else "SELL",
+                    "volume": p.volume,
+                    "open": p.price_open,
+                    "current": p.price_current,
+                    "sl": p.sl,
+                    "tp": p.tp,
+                    "profit": round(p.profit, 2),
+                }
+                for p in (mt5.positions_get() or [])
+            ]
+            if info2:
+                snap = {"balance": float(info2.balance), "equity": float(info2.equity), "margin_free": float(info2.margin_free), "positions": pos_list}
     finally:
         mt5.shutdown()
 
@@ -528,48 +578,14 @@ def main() -> int:
         (LOGS / "last_run.txt").write_text("QUIET\n", encoding="utf-8")
 
     if not args.dry_run:
-        try:
-            import dashboard_build
-            snap = None
-            if attach_mt5():
-                try:
-                    info = mt5.account_info()
-                    pos_list = []
-                    for p in mt5.positions_get() or []:
-                        pos_list.append({
-                            "sym": strip_suffix(p.symbol),
-                            "side": "BUY" if p.type == mt5.POSITION_TYPE_BUY else "SELL",
-                            "volume": p.volume,
-                            "open": p.price_open,
-                            "current": p.price_current,
-                            "sl": p.sl,
-                            "tp": p.tp,
-                            "profit": round(p.profit, 2),
-                        })
-                    if info:
-                        snap = {"balance": float(info.balance), "equity": float(info.equity), "margin_free": float(info.margin_free), "positions": pos_list}
-                finally:
-                    mt5.shutdown()
-            status = "QUIET"
-            if any(e.startswith("HARD_STOP") for e in events):
-                status = "HARD_STOP"
-            elif events:
-                status = "EVENT"
-            dashboard_build.record_run(
-                {"ts": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "status": status, "events": events, "log": []},
-                snap,
-            )
-            pub_script = BOOM_ROOT / "dashboard_publish.ps1"
-            if pub_script.exists():
-                subprocess.run(
-                    ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(pub_script)],
-                    check=False,
-                    capture_output=True,
-                    text=True,
-                    timeout=60,
-                )
-        except Exception as ex:
-            log(f"DASHBOARD_WARN: {ex}")
+        status = "QUIET"
+        if any(e.startswith("HARD_STOP") for e in events):
+            status = "HARD_STOP"
+        elif any(e.startswith("DECIDE_") for e in events):
+            status = "ERROR"
+        elif events:
+            status = "EVENT"
+        publish_dashboard(now, status, events, snap)
 
     return 0
 

@@ -91,6 +91,7 @@ def attach_mt5() -> bool:
     paths = [p for p in CANDIDATE_MT5_PATHS if p and os.path.exists(p)]
     targets = paths + [None]
 
+    last_err = None
     for attempt in range(3):
         for p in targets:
             kw = {"portable": True} if (p and portable) else {}
@@ -99,6 +100,7 @@ def attach_mt5() -> bool:
                 info = mt5.account_info()
                 if info and info.login == login_id:
                     return True
+                last_err = f"wrong_account={getattr(info, 'login', None)}"
                 # If terminal is open on no/wrong session and env password is set, try explicit login on this path
                 if p and password:
                     if mt5.login(login=login_id, password=password, server=server):
@@ -106,16 +108,21 @@ def attach_mt5() -> bool:
                         if info and info.login == login_id:
                             log(f"MT5_AUTO_LOGIN: re-authenticated #{login_id} on {p}")
                             return True
-            elif p and password:
-                # Direct initialize with credentials from env (never logged)
-                if mt5.initialize(path=p, login=login_id, password=password, server=server, **kw):
-                    info = mt5.account_info()
-                    if info and info.login == login_id:
-                        log(f"MT5_AUTO_LOGIN: initialized & logged in #{login_id} on {p}")
-                        return True
+                    last_err = f"login_failed={mt5.last_error()}"
+            else:
+                last_err = f"init_failed({p})={mt5.last_error()}"
+                if p and password:
+                    # Direct initialize with credentials from env (never logged)
+                    if mt5.initialize(path=p, login=login_id, password=password, server=server, **kw):
+                        info = mt5.account_info()
+                        if info and info.login == login_id:
+                            log(f"MT5_AUTO_LOGIN: initialized & logged in #{login_id} on {p}")
+                            return True
+                    last_err = f"init_login_failed({p})={mt5.last_error()}"
             mt5.shutdown()
         if attempt < 2:
             time.sleep(3 * (attempt + 1))
+    log(f"MT5_ATTACH_ERR: {last_err}")
     return False
 
 

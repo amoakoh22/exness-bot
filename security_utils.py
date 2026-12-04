@@ -18,6 +18,8 @@ SENSITIVE_ENV_VARS = (
     "EXNESS_MT5_LOGIN",
     "NTFY_TOPIC",
     "HC_PING_URL",
+    "METAAPI_TOKEN",
+    "METAAPI_ACCOUNT_ID",
 )
 
 _DPAPI_ENTROPY = b"exness-bot-dpapi-v1"
@@ -55,6 +57,8 @@ def mask_text(
             os.environ.get("EXNESS_MT5_PASSWORD", ""),
             os.environ.get("NTFY_TOPIC", ""),
             os.environ.get("HC_PING_URL", ""),
+            os.environ.get("METAAPI_TOKEN", ""),
+            os.environ.get("METAAPI_ACCOUNT_ID", ""),
             *extra_secrets,
         )
         if v and len(v.strip()) >= 4

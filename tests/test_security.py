@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 import urllib.error
+from contextlib import nullcontext
 from pathlib import Path
 from unittest import mock
 
@@ -84,22 +85,28 @@ class SecurityHardeningTests(unittest.TestCase):
         # Verify urllib error redaction logic without touching MT5 or live logs
         with tempfile.TemporaryDirectory() as td:
             logs_dir = Path(td)
-            import boom_runner
+            mt5_patch = (
+                mock.patch.dict(sys.modules, {"MetaTrader5": mock.MagicMock()})
+                if "MetaTrader5" not in sys.modules
+                else nullcontext()
+            )
+            with mt5_patch:
+                import boom_runner
 
-            orig_logs = boom_runner.LOGS
-            try:
-                boom_runner.LOGS = logs_dir
-                with mock.patch.dict(os.environ, {"NTFY_TOPIC": "top_secret_channel_99"}):
-                    with mock.patch(
-                        "urllib.request.urlopen",
-                        side_effect=urllib.error.URLError("failed https://ntfy.sh/top_secret_channel_99"),
-                    ):
-                        boom_runner.notify("Test", "Hello")
-                log_txt = (logs_dir / "boom_runner.log").read_text(encoding="utf-8")
-                self.assertNotIn("top_secret_channel_99", log_txt)
-                self.assertIn("[REDACTED]", log_txt)
-            finally:
-                boom_runner.LOGS = orig_logs
+                orig_logs = boom_runner.LOGS
+                try:
+                    boom_runner.LOGS = logs_dir
+                    with mock.patch.dict(os.environ, {"NTFY_TOPIC": "top_secret_channel_99"}):
+                        with mock.patch(
+                            "urllib.request.urlopen",
+                            side_effect=urllib.error.URLError("failed https://ntfy.sh/top_secret_channel_99"),
+                        ):
+                            boom_runner.notify("Test", "Hello")
+                    log_txt = (logs_dir / "boom_runner.log").read_text(encoding="utf-8")
+                    self.assertNotIn("top_secret_channel_99", log_txt)
+                    self.assertIn("[REDACTED]", log_txt)
+                finally:
+                    boom_runner.LOGS = orig_logs
 
 
 if __name__ == "__main__":

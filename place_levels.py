@@ -12,14 +12,15 @@ risk <= $2 at 0.01 lots. Fixed SL/TP only. No broker access; prints numbers only
 import json, os, sys, math
 from pathlib import Path
 BOOM_ROOT = Path(os.environ.get('BOOM_ROOT') or Path(__file__).resolve().parent)
-ns = {}
-exec((BOOM_ROOT / 'scan_multi.py').read_text(encoding='utf-8').split('all_sigs = []')[0], ns)
+if str(BOOM_ROOT) not in sys.path:
+    sys.path.insert(0, str(BOOM_ROOT))
+import scan_multi as ns
 SPREAD_CAP = {'XAUUSD': 1.50}  # price units; FX handled as 3 pips below
 
 
 def levels(t, bid, ask, fill=None):
     sym, side, play = t['sym'], t['sig'], t['play']
-    pip = ns['SY'][sym][1]; sd = 1 if side == 'BUY' else -1
+    pip = ns.SY[sym][1]; sd = 1 if side == 'BUY' else -1
     why = []
     if not (math.isfinite(bid) and math.isfinite(ask) and ask >= bid > 0):
         return None, ['bad bid/ask']
@@ -39,7 +40,7 @@ def levels(t, bid, ask, fill=None):
             why.append(f"trend_pullback invalid: price wrong side of EMA20 {t['e20']}")
     base = t['base_dist']
     sl_dist = base + max(spr, 0.0)          # bid-side room == playbook base stop
-    floor = ns['floor_price'](sym, play)
+    floor = ns.floor_price(sym, play)
     assert sl_dist + 1e-12 >= floor + spr   # floor measured from fill incl. spread
     if play == 'mean_revert' and t.get('e20') is not None:
         tp_dist = max((t['e20'] - ref) * sd, 0)
@@ -48,8 +49,8 @@ def levels(t, bid, ask, fill=None):
             tp_dist = 1.2 * sl_dist
     else:
         tp_dist = max(t['reward_dist'], 1.2 * sl_dist)  # playbook R x base, from the fill; min 1.2x stop
-    risk = ns['risk_from_dist'](sym, ref, sl_dist)
-    if risk > ns['MAX_RISK'] + 1e-9: why.append(f'risk ${risk:.2f} > $2')
+    risk = ns.risk_from_dist(sym, ref, sl_dist)
+    if risk > ns.MAX_RISK + 1e-9: why.append(f'risk ${risk:.2f} > $2')
     d = 3 if 'JPY' in sym else (2 if sym == 'XAUUSD' else 5)
     out = dict(sym=sym, side=side, play=play, ref=round(ref, d), spread_pips=round(spr / pip, 1),
                sl=round(ref - sd * sl_dist, d), tp=round(ref + sd * tp_dist, d),
@@ -63,7 +64,8 @@ def main(a):
         print(__doc__); return 2
     sym, bid, ask = a[0].upper(), float(a[1]), float(a[2])
     fill = float(a[a.index('--fill') + 1]) if '--fill' in a else None
-    T = json.load(open(BOOM_ROOT / 'research' / 'decide_takes.json', encoding='utf-8'))
+    with open(BOOM_ROOT / 'research' / 'decide_takes.json', encoding='utf-8') as f:
+        T = json.load(f)
     t = next((x for x in T['takes'] if x['sym'] == sym), None)
     if t is None:
         print(f'ABORT: {sym} not a TAKE in decide_takes.json ({T["utc"]})'); return 1

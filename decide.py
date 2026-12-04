@@ -1,23 +1,29 @@
 #!/usr/bin/env python3
 """Boom multi-factor decision stack: Technical + Fundamentals (news) + Sentiment.
 No broker API, no trading. Prints TAKE/SKIP lines for the routine."""
-import json, os, sys, datetime as dt, urllib.request, warnings
+import json, math, os, sys, datetime as dt, urllib.parse, urllib.request, warnings
 from pathlib import Path
 warnings.filterwarnings('ignore')
 import yfinance as yf
 BOOM_ROOT = Path(os.environ.get('BOOM_ROOT') or Path(__file__).resolve().parent)
-src = (BOOM_ROOT / 'scan_multi.py').read_text(encoding='utf-8').split('all_sigs = []')[0]
-exec(src)  # SY, scan(), mk(), clip_sl_tp(), get() from scan_multi playbooks
+if str(BOOM_ROOT) not in sys.path:
+    sys.path.insert(0, str(BOOM_ROOT))
+from scan_multi import SY, scan, mk, clip_sl_tp, get, risk_from_dist, floor_price, spread_price, MAX_RISK
 
 NOW = dt.datetime.now(dt.timezone.utc)
 CCY = lambda s: ('XAU', 'USD') if s == 'XAUUSD' else (s[:3], s[3:])
 
 # ---------- FUNDAMENTALS: ForexFactory weekly calendar (faireconomy JSON mirror)
+_CALENDAR_URL = 'https://nfs.faireconomy.media/ff_calendar_thisweek.json'
+
 def calendar():
     try:
-        req = urllib.request.Request('https://nfs.faireconomy.media/ff_calendar_thisweek.json',
-                                     headers={'User-Agent': 'Mozilla/5.0'})
-        ev = json.load(urllib.request.urlopen(req, timeout=15))
+        if urllib.parse.urlparse(_CALENDAR_URL).scheme != 'https':
+            raise ValueError('calendar URL must use https')
+        req = urllib.request.Request(_CALENDAR_URL, headers={'User-Agent': 'Mozilla/5.0'})
+        # Scheme validated to https above
+        with urllib.request.urlopen(req, timeout=15) as resp:  # nosec B310
+            ev = json.load(resp)
         out = []
         for e in ev:
             t = dt.datetime.fromisoformat(e['date']).astimezone(dt.timezone.utc)
@@ -116,7 +122,12 @@ except Exception as _e:
 
 import json as _json, os as _os
 _LW_PATH = BOOM_ROOT / 'research' / 'learn_weights.json'
-try: LW=_json.load(open(_LW_PATH, encoding='utf-8')) if _LW_PATH.exists() else {}
+try:
+    if _LW_PATH.exists():
+        with open(_LW_PATH, encoding='utf-8') as _lwf:
+            LW = _json.load(_lwf)
+    else:
+        LW = {}
 except Exception: LW={}
 def learn_adj(play, sym):
     pe=LW.get('play',{}).get(play,{})
@@ -145,11 +156,12 @@ def load_journal():
     if not _os.path.exists(JOURNAL):
         return []
     out = []
-    for line in open(JOURNAL):
-        line = line.strip()
-        if not line: continue
-        try: out.append(_json.loads(line))
-        except Exception: pass
+    with open(JOURNAL, encoding='utf-8') as _jf:
+        for line in _jf:
+            line = line.strip()
+            if not line: continue
+            try: out.append(_json.loads(line))
+            except Exception: pass
     return out
 
 def losing_streak(journal):

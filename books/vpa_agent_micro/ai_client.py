@@ -481,7 +481,7 @@ class AlphaSyndicateAI:
                     import json
                     import base64
 
-                    url = f"https://generativelanguage.googleapis.com/v1beta/models/{g_model}:generateContent?key={self.gemini_api_key}"
+                    url = f"https://generativelanguage.googleapis.com/v1beta/models/{g_model}:generateContent"
                     parts = [{"text": prompt}]
                     
                     if images:
@@ -498,8 +498,15 @@ class AlphaSyndicateAI:
                     if system_instruction:
                         payload_dict["system_instruction"] = {"parts": [{"text": system_instruction}]}
 
-                    req = urllib.request.Request(url, data=json.dumps(payload_dict).encode('utf-8'), headers={'Content-Type': 'application/json'})
-                    with urllib.request.urlopen(req, timeout=60) as resp:
+                    if not url.startswith("https://"):
+                        raise ValueError("Gemini endpoint must use https")
+                    req = urllib.request.Request(
+                        url,
+                        data=json.dumps(payload_dict).encode('utf-8'),
+                        headers={'Content-Type': 'application/json', 'x-goog-api-key': self.gemini_api_key or ''},
+                    )
+                    # Scheme validated to https above
+                    with urllib.request.urlopen(req, timeout=60) as resp:  # nosec B310
                         res_data = json.loads(resp.read().decode('utf-8'))
 
                     candidates = res_data.get("candidates", [])

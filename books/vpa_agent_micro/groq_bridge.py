@@ -78,8 +78,11 @@ class GroqClient:
         last_err = None
         for attempt in range(3):
             try:
+                if urllib.parse.urlparse(GROQ_ENDPOINT).scheme != "https":
+                    raise ValueError("Groq endpoint must use https")
                 request = urllib.request.Request(GROQ_ENDPOINT, data=req_data, headers=headers, method="POST")
-                with urllib.request.urlopen(request, timeout=30) as resp:
+                # Scheme validated to https above
+                with urllib.request.urlopen(request, timeout=30) as resp:  # nosec B310
                     res_body = json.loads(resp.read().decode('utf-8'))
 
                 choices = res_body.get("choices", [])

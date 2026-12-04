@@ -214,33 +214,34 @@ def scan(sym, ts, pip):
 
     return out
 
-all_sigs = []
-for s, v in SY.items():
-    try:
-        all_sigs.extend(scan(s, *v))
-    except Exception as e:
-        print('ERR', s, e)
+if __name__ == '__main__':
+    all_sigs = []
+    for s, v in SY.items():
+        try:
+            all_sigs.extend(scan(s, *v))
+        except Exception as e:
+            print('ERR', s, e)
 
-prio = {'breakout': 0, 'impulse': 1, 'mean_revert': 2, 'trend_pullback': 3}
-valid = sorted(all_sigs, key=lambda r: (prio.get(r['play'], 9), r['risk'], abs(r['rsi'] - 50)))
-seen = set()
-best = []
-for r in valid:
-    if r['sym'] in seen:
-        continue
-    # skip technically tight stops (<0.25 ATR); stops are never risk-clipped
-    if r['sl_dist'] < 0.25 * r['atr'] or r['base_dist'] < floor_price(r['sym'], r['play']) - 1e-12:
-        continue
-    seen.add(r['sym'])
-    best.append(r)
+    prio = {'breakout': 0, 'impulse': 1, 'mean_revert': 2, 'trend_pullback': 3}
+    valid = sorted(all_sigs, key=lambda r: (prio.get(r['play'], 9), r['risk'], abs(r['rsi'] - 50)))
+    seen = set()
+    best = []
+    for r in valid:
+        if r['sym'] in seen:
+            continue
+        # skip technically tight stops (<0.25 ATR); stops are never risk-clipped
+        if r['sl_dist'] < 0.25 * r['atr'] or r['base_dist'] < floor_price(r['sym'], r['play']) - 1e-12:
+            continue
+        seen.add(r['sym'])
+        best.append(r)
 
-print('ALL_CANDIDATES', len(all_sigs))
-for r in all_sigs:
-    print(r)
-print('---')
-if best:
-    print('TAKE', len(best))
-    for r in best:
-        print('TAKE:', r)
-else:
-    print('NO TRADE')
+    print('ALL_CANDIDATES', len(all_sigs))
+    for r in all_sigs:
+        print(r)
+    print('---')
+    if best:
+        print('TAKE', len(best))
+        for r in best:
+            print('TAKE:', r)
+    else:
+        print('NO TRADE')

@@ -1,20 +1,25 @@
 """Re-simulate the only optimistic-bound survivor (asiafade @22-23 UTC) on Dukascopy M1 BID+ASK (real spreads),
 resolving intrabar SL/TP order. Adds Exness markup MK pips on top of Dukascopy spread."""
-import sys, os, pickle, logging, datetime as dt, pandas as pd, numpy as np
+import sys, os, json, io, logging, datetime as dt, pandas as pd, numpy as np
 logging.disable(logging.INFO)
 import dukascopy_python as d, dukascopy_python.instruments as m
 from engine import load, PIP, usd_per_pip, SPLIT
 import strategies as S
 s=sys.argv[1]; MK=float(os.environ.get('MK','0.5'))
-cache=f'm1/{s}.pkl'; C=pickle.load(open(cache,'rb')) if os.path.exists(cache) else {}
+cache=f'm1/{s}.json'
+if os.path.exists(cache):
+    with open(cache, encoding='utf-8') as _cf:
+        C=json.load(_cf)
+else:
+    C={}
 inst=getattr(m,'I_'+s[:3]+'_'+s[3:]); df=load(s); p=PIP[s]; vpp=usd_per_pip(s,df.index).values
 def m1(t0,t1):
-    key=(t0,t1)
+    key=f'{t0.isoformat()}|{t1.isoformat()}'
     if key not in C:
         a=d.to_dataframe(d.fetch_candles(inst,1,d.TimeUnit.MINUTE,d.OfferSide.ASK,t0.to_pydatetime(),t1.to_pydatetime()))[['open','high','low','close']]
         b=d.to_dataframe(d.fetch_candles(inst,1,d.TimeUnit.MINUTE,d.OfferSide.BID,t0.to_pydatetime(),t1.to_pydatetime()))[['open','high','low','close']]
-        C[key]=(a,b)
-    return C[key]
+        C[key]=[a.to_json(orient='split',date_format='iso'),b.to_json(orient='split',date_format='iso')]
+    return pd.read_json(io.StringIO(C[key][0]),orient='split'),pd.read_json(io.StringIO(C[key][1]),orient='split')
 rows=[]
 for bbk in (2.0,2.5):
     sigs=S.asiafade(s,bbk=bbk,slp=8,tpmode='R',R=1.0,hours=(22,23))
@@ -43,5 +48,6 @@ for bbk in (2.0,2.5):
                 pips=sd*(ex-ent)/p
                 risk=(slp+spread_in)*vpp[i]
                 rows.append(dict(t_in=t0,t_out=t1,sym=s,side=sd,bbk=bbk,slp=slp,R=R,pips=pips,usd=pips*vpp[i],risk=risk,spread_in=spread_in))
-pickle.dump(C,open(cache,'wb'))
+with open(cache, 'w', encoding='utf-8') as _cf:
+    json.dump(C, _cf)
 pd.DataFrame(rows).to_csv(f'm1/{s}_trades.csv',index=False); print(s,len(rows))

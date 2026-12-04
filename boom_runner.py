@@ -17,6 +17,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -52,16 +53,23 @@ def notify(title: str, body: str) -> None:
     topic = os.environ.get("NTFY_TOPIC", "").strip()
     if not topic or body.strip() == "QUIET":
         return
+    safe_topic = urllib.parse.quote(topic, safe="-_")
+    url = f"https://ntfy.sh/{safe_topic}"
     try:
+        if urllib.parse.urlparse(url).scheme != "https":
+            raise ValueError("ntfy URL must use https")
         req = urllib.request.Request(
-            f"https://ntfy.sh/{topic}",
+            url,
             data=body.encode("utf-8"),
             headers={"Title": title},
             method="POST",
         )
-        urllib.request.urlopen(req, timeout=10).read()
+        # Scheme validated to https above
+        with urllib.request.urlopen(req, timeout=10) as resp:  # nosec B310
+            resp.read()
     except Exception as ex:
-        log(f"NTFY_WARN: {ex}")
+        err_msg = str(ex).replace(topic, "[REDACTED]").replace(safe_topic, "[REDACTED]")
+        log(f"NTFY_WARN: {err_msg}")
 
 
 def load_dotenv(path: Path) -> None:

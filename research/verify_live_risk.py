@@ -5,7 +5,8 @@ import datetime as dt
 import json, math
 B=Path('/workspace');out=B/'research'
 def definitions(p):
-    ns={};exec(p.read_text().split('all_sigs = []')[0],ns);return ns
+    # Historical one-off audit comparing .bak file without __main__ guard
+    ns={};exec(p.read_text().split('all_sigs = []')[0],ns);return ns  # nosec B102
 old=definitions(B/'scan_multi.py.bak');new=definitions(B/'scan_multi.py')
 syms=['USDJPY','EURJPY','GBPJPY','USDCAD']
 data={s:new['get'](new['SY'][s][0]) for s in syms}

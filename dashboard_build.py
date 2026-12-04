@@ -25,7 +25,7 @@ CONFIG_PATH = ROOT / "dashboard_config.json"
 MAX_RUNS = 300
 HARD_STOP = 14.0
 MAX_SLOTS = 2
-LOGIN_TAIL = "4937"
+LOGIN_TAIL = (os.environ.get("EXNESS_MT5_LOGIN") or "").strip()[-4:] or "4937"
 
 
 def now_utc() -> dt.datetime:
@@ -75,13 +75,20 @@ def parse_ts(s: str):
 
 
 def scrub(text: str, show_balance: bool) -> str:
-    """Remove tickets, login numbers and (unless allowed) balance lines from published text."""
+    """Remove tickets, login numbers, secret URLs/paths and (unless allowed) balance lines from published text."""
+    env_login = os.environ.get("EXNESS_MT5_LOGIN", "").strip()
     out = []
     for line in str(text).splitlines():
         if not show_balance and re.match(r"\s*(Balance:|Reconcile:)", line):
             continue
-        line = re.sub(r"ticket[= ]\d+", "ticket=…", line)
-        line = line.replace("223914937", "…" + LOGIN_TAIL)
+        line = re.sub(r"ticket[= ]\d+", "ticket=…", line, flags=re.IGNORECASE)
+        line = re.sub(r"#(\d{5,})", lambda m: "#…" + m.group(1)[-4:], line)
+        line = re.sub(r"\blogin[= ](\d{5,})", lambda m: "login=…" + m.group(1)[-4:], line, flags=re.IGNORECASE)
+        if env_login and len(env_login) >= 5:
+            line = line.replace(env_login, "…" + env_login[-4:])
+        line = re.sub(r"https?://(?:ntfy\.sh|hc-ping\.com)/\S+", "[REDACTED_URL]", line, flags=re.IGNORECASE)
+        line = re.sub(r"[A-Za-z]:\\Users\\[^\\\s\"']+", r"<USER_HOME>", line)
+        line = re.sub(r"(?i)\b(password|passwd|api[_-]?key|secret|token)\s*[:=]\s*\S+", r"\1=[REDACTED]", line)
         if not show_balance:
             line = re.sub(r"(bal|eq)=\$[\d.,-]+", r"\1=hidden", line)
         out.append(line)
@@ -289,7 +296,16 @@ def build():
         return sorted(out, key=lambda x: -(x["n"] or 0))
 
     decision = parse_decide(RESEARCH / "decide_last.txt", now)
+    if decision is not None:
+        decision["thought"] = scrub(decision.get("thought") or "", cfg["show_balance"])
+        for c in decision.get("candidates", []):
+            if c.get("reason"):
+                c["reason"] = scrub(c["reason"], cfg["show_balance"])
     runs = read_json(OUT / "runs.json", [])
+    for r in runs:
+        if isinstance(r, dict):
+            r["events"] = [scrub(e, cfg["show_balance"]) for e in r.get("events", [])]
+            r["log"] = [scrub(x, cfg["show_balance"]) for x in r.get("log", [])]
     last = runs[-1] if runs else None
     snap = read_snapshot()
     gate = read_json(RESEARCH / "ENTRY_GATE.json", {"enabled": None})
@@ -336,7 +352,7 @@ def build():
         "by_play": table("play"),
         "by_sym": table("sym"),
         "decision": decision,
-        "next_actions": actions,
+        "next_actions": [scrub(a, cfg["show_balance"]) for a in actions],
         "recent_trades": recent,
         "runs": runs[-40:][::-1],
         "notes": "Runner is deterministic code (decide.py scoring), not a chat agent: 'thought process' is its scored decision trail.",

@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
 """Offline regression tests; never execute the scanner's top-level signal loop."""
-import math
+import os
+import sys
 from pathlib import Path
 import unittest
 
+ROOT = Path(os.environ.get('BOOM_ROOT') or Path(__file__).resolve().parent.parent)
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import scan_multi
+import place_levels
+
 class RiskTests(unittest.TestCase):
     def setUp(self):
-        self.ns={}
-        exec(Path('/workspace/scan_multi.py').read_text().split('all_sigs = []')[0],self.ns)
-        self.ns['_USDJPY_RATE']=150.0
+        scan_multi._USDJPY_RATE = 150.0
+        self.ns = vars(scan_multi)
     def test_usdjpy_pip_value(self):
         self.assertAlmostEqual(self.ns['usd_per_unit']('USDJPY',150)*.01,10/150)
     def test_eurjpy_uses_usdjpy(self):
@@ -43,16 +50,14 @@ class RiskTests(unittest.TestCase):
             self.assertGreaterEqual(round(r['sl_dist']/1e-4,6),fl+2.0,play)
     def test_bug_repro_audusd_fill_below_signal(self):
         # 2026-11-09 16:30: signal px 0.69099, fill 0.69072, old absolute SL 0.69019 -> 5.3p
-        ns=self.ns; exec(Path('/workspace/place_levels.py').read_text().split("if __name__")[0],ns)
-        r=ns['mk']('AUDUSD','breakout','BUY',0.69099,0.69099-0.0008,0.69099+1.8*0.0008,60,0.00083,'t',level=0.69094,e20=0.6905)
-        out,why=ns['levels'](r,0.69063,0.69072,fill=0.69072)
+        r=scan_multi.mk('AUDUSD','breakout','BUY',0.69099,0.69099-0.0008,0.69099+1.8*0.0008,60,0.00083,'t',level=0.69094,e20=0.6905)
+        out,why=place_levels.levels(r,0.69063,0.69072,fill=0.69072)
         self.assertGreaterEqual(round((0.69072-out['sl'])/1e-4,1),8+0.9)
-        out2,why2=ns['levels'](r,0.69063,0.69072)
+        out2,why2=place_levels.levels(r,0.69063,0.69072)
         self.assertTrue(any('breakout no longer valid' in w for w in why2))
     def test_stale_drift_aborts(self):
-        ns=self.ns; exec(Path('/workspace/place_levels.py').read_text().split("if __name__")[0],ns)
-        r=ns['mk']('EURUSD','trend_pullback','SELL',1.1,1.1012,1.0982,50,.0012,'t',e20=1.101)
-        _,why=ns['levels'](r,1.0990,1.0991)   # 9.5 pips away from signal
+        r=scan_multi.mk('EURUSD','trend_pullback','SELL',1.1,1.1012,1.0982,50,.0012,'t',e20=1.101)
+        _,why=place_levels.levels(r,1.0990,1.0991)   # 9.5 pips away from signal
         self.assertTrue(any('stale entry' in w for w in why))
     def test_gold_one_ounce_and_spread(self):
         _,_,risk=self.ns['clip_sl_tp']('XAUUSD','SELL',4000,4001,3998)

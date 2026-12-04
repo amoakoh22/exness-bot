@@ -311,12 +311,13 @@ def scan_all(mk, SY=None, verbose=True):
     return res
 
 if __name__ == '__main__':
-    import os as _os
+    import os as _os, sys as _sys
     from pathlib import Path as _Path
     _root = _Path(_os.environ.get('BOOM_ROOT') or _Path(__file__).resolve().parent)
-    ns = {}
-    exec((_root / 'scan_multi.py').read_text(encoding='utf-8').split('all_sigs = []')[0], ns)
+    if str(_root) not in _sys.path:
+        _sys.path.insert(0, str(_root))
+    import scan_multi as _sm
     # JPY-cross USD conversion needs USDJPY: seed from Dukascopy (no yfinance)
-    try: ns['_USDJPY_RATE'] = fetch_px('USDJPY')[0]
+    try: _sm._USDJPY_RATE = fetch_px('USDJPY')[0]
     except Exception: pass
-    for r in scan_all(ns['mk'], ns['SY']): print(r)
+    for r in scan_all(_sm.mk, _sm.SY): print(r)

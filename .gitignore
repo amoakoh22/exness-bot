@@ -2,6 +2,8 @@
 __pycache__/
 *.pyc
 .env
+.env.*
+!.env.example
 logs/
 research/daily_summary_state.json
 research/decide_last.txt
@@ -10,3 +12,10 @@ accounts_config.json
 ntfy_topic.txt
 secret/
 secrets/
+*.clixml
+*.pem
+*.key
+*.pfx
+*.p12
+youtube_cookies.json
+trades.db

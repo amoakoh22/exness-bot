@@ -226,19 +226,27 @@ def self_tests():
     print('SELF_TESTS passed',flush=True)
 
 def parity_check(hourly):
-    ns={};exec(Path('/workspace/scan_multi.py').read_text().split('all_sigs = []')[0],ns)
+    import sys as _sys
+    _root = str(Path(__file__).resolve().parent.parent)
+    if _root not in _sys.path:
+        _sys.path.insert(0, _root)
+    import scan_multi as _sm
+    orig_get = _sm.get
     checks=0
-    for sym in ['EURUSD','GBPJPY','XAUUSD']:
-        d=hourly[sym]; ours=generate(sym,d)
-        for k in [len(d)-40,len(d)-93,len(d)-180]:
-            cut=d.iloc[:k+1];ns['get']=lambda _,cut=cut:cut
-            original=ns['scan'](sym,[SY[sym][0]],SY[sym][1]);t=cut.index[-1]+pd.Timedelta(hours=1)
-            original=[x for x in original if abs(x['px']-x['sl'])>=.25*x['atr']]
-            got=[x for x in ours if x['t']==t]
-            aa=sorted((r['play'],r['sig'],r['px'],r['sl'],r['tp']) for r in original)
-            bb=sorted((r['play'],'BUY' if r['side']==1 else 'SELL',r['px'],round(r['px']-r['side']*r['dist'],5),round(r['px']+r['side']*r['target'],5)) for r in got)
-            assert aa==bb,(sym,t,aa,bb)
-            checks+=1
+    try:
+        for sym in ['EURUSD','GBPJPY','XAUUSD']:
+            d=hourly[sym]; ours=generate(sym,d)
+            for k in [len(d)-40,len(d)-93,len(d)-180]:
+                cut=d.iloc[:k+1];_sm.get=lambda _,cut=cut:cut
+                original=_sm.scan(sym,[SY[sym][0]],SY[sym][1]);t=cut.index[-1]+pd.Timedelta(hours=1)
+                original=[x for x in original if abs(x['px']-x['sl'])>=.25*x['atr']]
+                got=[x for x in ours if x['t']==t]
+                aa=sorted((r['play'],r['sig'],r['px'],r['sl'],r['tp']) for r in original)
+                bb=sorted((r['play'],'BUY' if r['side']==1 else 'SELL',r['px'],round(r['px']-r['side']*r['dist'],5),round(r['px']+r['side']*r['target'],5)) for r in got)
+                assert aa==bb,(sym,t,aa,bb)
+                checks+=1
+    finally:
+        _sm.get = orig_get
     return checks
 
 def main():
@@ -295,7 +303,8 @@ def main():
 - Stopped-then-right: after SL, does executable price reach ORIGINAL TP within 72h of entry? Excludes the stop bar because order of extremes is unknowable, so conservative. This is hindsight, not by itself evidence to widen stops: wider losses and changed TP distances must also be counted.
 ''')
     add('## 3. Longer 1H-only sample: independent two-slot portfolios\n'+table(port90)+'\n')
-    add(f'Raw eligible playbook candidates: {len(signals)} across nine markets. Repeated hourly signals are admitted only when a symbol is flat; variants can select different later trades. Baseline SL-first ambiguous bars: {stats(port90["fixed"])["ambig"]}. Management 15/30 minutes cannot be honestly reconstructed from this 1H-only window.\n')
+    # Markdown prose containing "select" triggers Bandit B608 false positive
+    add(f'Raw eligible playbook candidates: {len(signals)} across nine markets. Repeated hourly signals are admitted only when a symbol is flat; variants can select different later trades. Baseline SL-first ambiguous bars: {stats(port90["fixed"])["ambig"]}. Management 15/30 minutes cannot be honestly reconstructed from this 1H-only window.\n')  # nosec B608
     add(f'## 4. Higher-fidelity common 15m window: {commonstart:%Y-%m-%d %H:%M} onward (Accra GMT)\n')
     add('### A. Same entry cohort (paired exit experiment)\n'+table(paired)+'\n')
     add('Same fixed-strategy entries for every row; exit durations differ, so nonbaseline rows can overlap more than two positions. Their aggregate DD and totals are diagnostic, NOT deployable account paths.\n')

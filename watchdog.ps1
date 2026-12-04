@@ -43,15 +43,22 @@ if (-not $exnessRunning -and (Test-Path $mt5Exe)) {
     }
     Add-Content -Path $logFile -Value "[$ts] WATCHDOG: Exness MT5 ($mt5Exe) was not running; restarted."
     if ($env:NTFY_TOPIC) {
-        Invoke-RestMethod -Method Post -Uri "https://ntfy.sh/$($env:NTFY_TOPIC)" -Headers @{Title="Exness Bot Watchdog"} -Body "Exness MT5 was down and has been restarted." | Out-Null
+        $safeTopic = [Uri]::EscapeDataString($env:NTFY_TOPIC.Trim())
+        try {
+            Invoke-RestMethod -Method Post -Uri "https://ntfy.sh/$safeTopic" -Headers @{Title="Exness Bot Watchdog"} -Body "Exness MT5 was down and has been restarted." -TimeoutSec 10 | Out-Null
+        } catch {
+            $err = $_.Exception.Message.Replace($env:NTFY_TOPIC, "[REDACTED]")
+            Add-Content -Path $logFile -Value "[$ts] WATCHDOG_WARN: NTFY failed: $err"
+        }
     }
 }
 
 # 2. Optional external dead-man switch (healthchecks.io)
-if ($env:HC_PING_URL) {
+if ($env:HC_PING_URL -and $env:HC_PING_URL -match "^https://") {
     try {
         Invoke-WebRequest -Uri $env:HC_PING_URL -UseBasicParsing -TimeoutSec 10 | Out-Null
     } catch {
-        Add-Content -Path $logFile -Value "[$ts] WATCHDOG_WARN: HC_PING_URL failed: $($_.Exception.Message)"
+        $err = $_.Exception.Message.Replace($env:HC_PING_URL, "[REDACTED_URL]")
+        Add-Content -Path $logFile -Value "[$ts] WATCHDOG_WARN: HC_PING_URL failed: $err"
     }
 }

@@ -1,14 +1,14 @@
 # Exness Bot (Boom) — Security Audit & Hardening Report
 
 **Date:** 2026-12-04  
-**Scope:** `c:\Users\KOJO\Downloads\Grok Bots\exness-bot` (`Catalpa-Automations/exness-bot`), `%LOCALAPPDATA%\boom-terminal-pages` (`Catalpa-Automations/boom-terminal`), and local credential ACLs (`%USERPROFILE%\.agents-secrets\exness_vault.clixml`).  
+**Scope:** `c:\Users\KOJO\Downloads\Grok Bots\exness-bot` (`amoakoh22/exness-bot`), `%LOCALAPPDATA%\boom-terminal-pages` (`amoakoh22/boom-terminal`), and local credential ACLs (`%USERPROFILE%\.agents-secrets\exness_vault.clixml`).  
 **Non-Disruptive Guardrails:** No live trading processes, `C:\BG\bot`, or Blue Guardian MT5 instances were touched or interrupted; no secret values were printed or committed.
 
 ---
 
 ## 1. Methodology
 
-1. **GitHub Repository & Supply-Chain Audit:** Inspected remotes, visibility, `security_and_analysis` settings, Dependabot vulnerability alerts, and automated security updates via `gh api` on both `Catalpa-Automations/exness-bot` (private) and `Catalpa-Automations/boom-terminal` (public).
+1. **GitHub Repository & Supply-Chain Audit:** Inspected remotes, visibility, `security_and_analysis` settings, Dependabot vulnerability alerts, and automated security updates via `gh api` on both `amoakoh22/exness-bot` (public; transferred from `Catalpa-Automations` and made public) and `amoakoh22/boom-terminal` (public; transferred from `Catalpa-Automations`).
 2. **Secret & PII Scan:** Scanned all 264 tracked files in `exness-bot` and published files in `boom-terminal` (`app.js`, `index.html`, `style.css`, `data/data.json`, `data/runs.json`) for provider keys, private keys, tokens, URL credentials, account numbers, and email addresses.
 3. **Static Application Security Testing (SAST) & Manual Code Review:**
    - Ran `bandit` (`-ll`, Medium/High) across all repository Python files (10,756 lines).
@@ -22,8 +22,8 @@
 
 | Repository | Visibility | Vulnerability Alerts | Automated Security Fixes | Secret Scanning | Push Protection | Notes / API Responses |
 |---|---|---|---|---|---|---|
-| `Catalpa-Automations/exness-bot` | `private` | **Enabled** (was `404` disabled) | **Enabled** (`204 No Content`) | Not available (`422`) | Not available (`422`) | `PATCH /repos/Catalpa-Automations/exness-bot` returned `HTTP 422`: `"Secret scanning is not available for this repository."` (GitHub Advanced Security / Secret Protection is required for private repositories). Mitigated via Gitleaks CLI in CI. |
-| `Catalpa-Automations/boom-terminal` | `public` | **Enabled** (`204 No Content`) | **Enabled** (`204 No Content`) | **Enabled** (`200 OK`) | **Enabled** (`200 OK`) | `PUT /automated-security-fixes` returned `204`; `PATCH` returned `200 OK` with `secret_scanning: enabled`, `secret_scanning_push_protection: enabled`, `dependabot_security_updates: enabled`. `secret_scanning_non_provider_patterns` and `secret_scanning_validity_checks` remain `disabled`. |
+| `amoakoh22/exness-bot` | `public` | **Enabled** (`204 No Content`) | **Enabled** (`204 No Content`) | **Enabled** (`200 OK`) | **Enabled** (`200 OK`) | Transferred from `Catalpa-Automations/exness-bot` and made `public`. `secret_scanning: enabled`, `secret_scanning_push_protection: enabled`, `dependabot_security_updates: enabled`. Also runs Gitleaks CLI in CI. |
+| `amoakoh22/boom-terminal` | `public` | **Enabled** (`204 No Content`) | **Enabled** (`204 No Content`) | **Enabled** (`200 OK`) | **Enabled** (`200 OK`) | Transferred from `Catalpa-Automations/boom-terminal` (GitHub Pages live at `https://amoakoh22.github.io/boom-terminal/`). Re-enabled `secret_scanning: enabled` and `secret_scanning_push_protection: enabled` post-transfer; `dependabot_security_updates: enabled`. `secret_scanning_non_provider_patterns` and `secret_scanning_validity_checks` remain `disabled`. |
 
 ---
 
@@ -34,7 +34,7 @@
 
 ### High
 1. **DOM XSS via unescaped `innerHTML` in Telemetry Dashboard**
-   - **Location:** `dashboard/app.js` (original lines 14, 27–31, 37, 40, 75–77, 80, 86–88, 131–133) — also mirrored to `Catalpa-Automations/boom-terminal`.
+   - **Location:** `dashboard/app.js` (original lines 14, 27–31, 37, 40, 75–77, 80, 86–88, 131–133) — also mirrored to `amoakoh22/boom-terminal`.
    - **Evidence:** Table cells (`fillTable`), `sentiment-pills`, `actions-list`, `positions-box`, and `runs-list` interpolated fields from `data/data.json` (`r.reason`, `r.sym`, `d.next_actions`, `r.events`, `r.log`, `sent`) directly into `innerHTML` without HTML escaping.
    - **Status:** **Fixed** — refactored all DOM rendering in `dashboard/app.js` to use `document.createElement` / `document.createElementNS` + `textContent` + `replaceChildren` with zero `innerHTML` sinks.
 
@@ -114,7 +114,6 @@
 
 ## 6. Remaining Owner Decisions / Manual Follow-Ups
 
-1. **GitHub Secret Scanning on Private `exness-bot` Repo:** `Catalpa-Automations/exness-bot` is a private org repository without GitHub Advanced Security / Secret Protection enabled (`HTTP 422`). Decide whether to enable GitHub Secret Protection on the organization billing plan; in the meantime, CI runs Gitleaks CLI (`v8.30.1`) on every push/PR.
-2. **Sync Hardened Dashboard to `Catalpa-Automations/boom-terminal`:** `dashboard/app.js` and `dashboard/index.html` in `exness-bot` are now XSS- and CSP-hardened. They will sync to `boom-terminal` automatically on the next `dashboard_publish.ps1` run (note: `%LOCALAPPDATA%\boom-terminal-pages` currently has unpushed local commits from 2026-11-30 to 2026-12-02 ahead of `origin/main` and was intentionally left untouched).
-3. **Legacy `books/vpa_agent_micro/` Subtree:** Consider archiving or removing unused reference scripts (`master_developer_elevation.ps1`, `aws_vps_setup.ps1`, `setup_portless.ps1`, `Web Dashboard/`) from `exness-bot` to reduce attack surface and repository size.
-4. **Non-Provider Patterns & Validity Checks on `boom-terminal`:** Optionally enable `secret_scanning_non_provider_patterns` / `secret_scanning_validity_checks` in `Catalpa-Automations/boom-terminal` settings if desired.
+1. **Sync Hardened Dashboard to `amoakoh22/boom-terminal`:** `dashboard/app.js` and `dashboard/index.html` in `exness-bot` are now XSS- and CSP-hardened. They will sync to `amoakoh22/boom-terminal` (`https://amoakoh22.github.io/boom-terminal/`) automatically on the next `dashboard_publish.ps1` run (note: `%LOCALAPPDATA%\boom-terminal-pages` currently has unpushed local commits from 2026-11-30 to 2026-12-02 ahead of `origin/main` and was intentionally left untouched).
+2. **Legacy `books/vpa_agent_micro/` Subtree:** Consider archiving or removing unused reference scripts (`master_developer_elevation.ps1`, `aws_vps_setup.ps1`, `setup_portless.ps1`, `Web Dashboard/`) from `exness-bot` to reduce attack surface and repository size.
+3. **Non-Provider Patterns & Validity Checks:** Optionally enable `secret_scanning_non_provider_patterns` / `secret_scanning_validity_checks` in `amoakoh22/exness-bot` and `amoakoh22/boom-terminal` settings if desired.

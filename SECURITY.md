@@ -2,10 +2,10 @@
 
 ## Scope
 
-This security policy covers the following repositories maintained by Catalpa Automations:
+This security policy covers the following repositories maintained under `amoakoh22`:
 
-- `Catalpa-Automations/exness-bot` (private trading bot, risk engine, research, and dashboard builder)
-- `Catalpa-Automations/boom-terminal` (public read-only GitHub Pages telemetry dashboard)
+- `amoakoh22/exness-bot` (public trading bot, risk engine, research, and dashboard builder)
+- `amoakoh22/boom-terminal` (public read-only GitHub Pages telemetry dashboard)
 
 ## Reporting a Vulnerability
 
@@ -14,7 +14,7 @@ This security policy covers the following repositories maintained by Catalpa Aut
 Instead, please report privately via:
 
 1. **GitHub Security Advisories** (preferred): open a private vulnerability report in the repository's **Security** tab (`Advisories -> New draft security advisory`).
-2. **Direct private contact**: contact the repository owner (`Catalpa-Automations`) out-of-band.
+2. **Direct private contact**: contact the repository owner (`amoakoh22`) out-of-band.
 
 Please include:
 - Affected file path(s) or endpoint(s)
@@ -30,7 +30,7 @@ Please include:
 
 ## Automated Security Controls
 
-- **Secret scanning**: Gitleaks runs on every push and pull request in CI; GitHub Secret Scanning & Push Protection are enabled on the public `boom-terminal` repository.
+- **Secret scanning**: Gitleaks runs on every push and pull request in CI; GitHub Secret Scanning & Push Protection are enabled on both `amoakoh22/exness-bot` and `amoakoh22/boom-terminal`.
 - **Static analysis**: Bandit SAST runs on Python code on every push and pull request.
 - **Dependency updates**: Dependabot monitors `pip` and `github-actions` dependencies weekly.
 - **Dashboard hardening**: `dashboard/index.html` enforces a strict Content Security Policy (`default-src 'self'`) and `dashboard/app.js` renders untrusted JSON values via DOM `textContent` APIs without `innerHTML`.

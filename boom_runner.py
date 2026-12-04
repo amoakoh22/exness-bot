@@ -2,10 +2,12 @@
 """Autonomous 24/7 Exness Bot (Boom) runner for Windows MT5 desktop.
 
 Implements AGENTS.md + automations/boom-247-trading.md deterministically:
-- Attaches read/write to already-signed-in MT5 terminal (login 223914937; never hardcodes passwords)
+- Loads credentials from DPAPI vault (via run_boom.ps1 -> vault_load.ps1) or .env; never hardcodes credentials
+- Immediately wipes EXNESS_MT5_PASSWORD from process env after attach_mt5() and sanitizes child subprocess envs
 - Journals any newly closed positions from MT5 history -> trade_journal.jsonl + learn.py
 - Enforces $14 hard stop, max 2 open positions on different symbols, 0.01 lots, <= $2 risk
 - Runs decide.py -> place_levels.py pre-trade check -> order_send -> post-fill STOPFIX SL/TP modify
+- Masks account IDs, tickets, balances, paths, and secret URLs in all logs
 - Sends ~07:10 Africa/Accra daily summary with balance reconciliation
 - Optional ntfy push when NTFY_TOPIC env var is set; otherwise QUIET on no-change runs.
 """
@@ -24,15 +26,17 @@ from pathlib import Path
 import MetaTrader5 as mt5
 
 BOOM_ROOT = Path(os.environ.get("BOOM_ROOT") or Path(__file__).resolve().parent)
+if str(BOOM_ROOT) not in sys.path:
+    sys.path.insert(0, str(BOOM_ROOT))
+import security_utils
+
 RESEARCH = BOOM_ROOT / "research"
 LOGS = BOOM_ROOT / "logs"
 LOGS.mkdir(parents=True, exist_ok=True)
 
-EXPECTED_LOGIN = 223914937
 HARD_STOP_EQUITY = 14.0
 MAX_OPEN_SLOTS = 2
 LOTS = 0.01
-MAGIC = 223914937
 
 CANDIDATE_MT5_PATHS = [
     os.environ.get("EXNESS_MT5_TERMINAL_PATH"),
@@ -41,9 +45,20 @@ CANDIDATE_MT5_PATHS = [
 ]
 
 
+def expected_login_id() -> int:
+    raw = os.environ.get("EXNESS_MT5_LOGIN", "").strip()
+    return int(raw) if raw.isdigit() else 0
+
+
+def magic_number() -> int:
+    raw = (os.environ.get("EXNESS_MT5_MAGIC") or os.environ.get("EXNESS_MT5_LOGIN") or "").strip()
+    return int(raw) if raw.isdigit() else 0
+
+
 def log(msg: str) -> None:
     ts = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    line = f"[{ts}] {msg}"
+    masked = security_utils.mask_text(msg, mask_balance=True)
+    line = "\n".join(f"[{ts}] {part}" if i == 0 else part for i, part in enumerate(masked.splitlines() or [""]))
     print(line, flush=True)
     with open(LOGS / "boom_runner.log", "a", encoding="utf-8") as f:
         f.write(line + "\n")
@@ -56,19 +71,15 @@ def notify(title: str, body: str) -> None:
     safe_topic = urllib.parse.quote(topic, safe="-_")
     url = f"https://ntfy.sh/{safe_topic}"
     try:
-        if urllib.parse.urlparse(url).scheme != "https":
-            raise ValueError("ntfy URL must use https")
         req = urllib.request.Request(
             url,
             data=body.encode("utf-8"),
             headers={"Title": title},
             method="POST",
         )
-        # Scheme validated to https above
-        with urllib.request.urlopen(req, timeout=10) as resp:  # nosec B310
-            resp.read()
+        security_utils.https_urlopen(req, timeout=10)
     except Exception as ex:
-        err_msg = str(ex).replace(topic, "[REDACTED]").replace(safe_topic, "[REDACTED]")
+        err_msg = security_utils.mask_text(str(ex), extra_secrets=(topic, safe_topic))
         log(f"NTFY_WARN: {err_msg}")
 
 
@@ -88,50 +99,63 @@ def load_dotenv(path: Path) -> None:
 
 
 def attach_mt5() -> bool:
-    """Attach to Exness MT5 (#223914937) with multi-instance isolation and env-var auto-login fallback."""
+    """Attach to Exness MT5 with multi-instance isolation and env-var auto-login fallback."""
     load_dotenv(BOOM_ROOT / ".env")
-    login_id = int(os.environ.get("EXNESS_MT5_LOGIN") or EXPECTED_LOGIN)
+    login_id = expected_login_id()
     password = os.environ.get("EXNESS_MT5_PASSWORD", "")
     server = os.environ.get("EXNESS_MT5_SERVER", "Exness-MT5Real30")
     portable = os.environ.get("EXNESS_MT5_PORTABLE", "0") == "1"
 
-    # Prefer explicit Exness path first so we never collide with Blue Guardian MT5
-    paths = [p for p in CANDIDATE_MT5_PATHS if p and os.path.exists(p)]
-    targets = paths + [None]
+    try:
+        if not login_id:
+            log("MT5_ATTACH_ERR: EXNESS_MT5_LOGIN not configured (use run_boom.ps1 / vault_load.ps1)")
+            return False
 
-    last_err = None
-    for attempt in range(3):
-        for p in targets:
-            kw = {"portable": True} if (p and portable) else {}
-            ok = mt5.initialize(path=p, **kw) if p else mt5.initialize()
-            if ok:
-                info = mt5.account_info()
-                if info and info.login == login_id:
-                    return True
-                last_err = f"wrong_account={getattr(info, 'login', None)}"
-                # If terminal is open on no/wrong session and env password is set, try explicit login on this path
-                if p and password:
-                    if mt5.login(login=login_id, password=password, server=server):
-                        info = mt5.account_info()
-                        if info and info.login == login_id:
-                            log(f"MT5_AUTO_LOGIN: re-authenticated #{login_id} on {p}")
-                            return True
-                    last_err = f"login_failed={mt5.last_error()}"
-            else:
-                last_err = f"init_failed({p})={mt5.last_error()}"
-                if p and password:
-                    # Direct initialize with credentials from env (never logged)
-                    if mt5.initialize(path=p, login=login_id, password=password, server=server, **kw):
-                        info = mt5.account_info()
-                        if info and info.login == login_id:
-                            log(f"MT5_AUTO_LOGIN: initialized & logged in #{login_id} on {p}")
-                            return True
-                    last_err = f"init_login_failed({p})={mt5.last_error()}"
-            mt5.shutdown()
-        if attempt < 2:
-            time.sleep(3 * (attempt + 1))
-    log(f"MT5_ATTACH_ERR: {last_err}")
-    return False
+        # Prefer explicit Exness path first so we never collide with Blue Guardian MT5
+        cand_paths = [
+            os.environ.get("EXNESS_MT5_TERMINAL_PATH"),
+            *CANDIDATE_MT5_PATHS[1:],
+        ]
+        paths = [p for p in cand_paths if p and os.path.exists(p)]
+        targets = paths + [None]
+
+        last_err = None
+        for attempt in range(3):
+            for p in targets:
+                kw = {"portable": True} if (p and portable) else {}
+                ok = mt5.initialize(path=p, **kw) if p else mt5.initialize()
+                if ok:
+                    info = mt5.account_info()
+                    if info and info.login == login_id:
+                        return True
+                    last_err = f"wrong_account={security_utils.mask_id(getattr(info, 'login', None))}"
+                    # If terminal is open on no/wrong session and env password is set, try explicit login on this path
+                    if p and password:
+                        if mt5.login(login=login_id, password=password, server=server):
+                            info = mt5.account_info()
+                            if info and info.login == login_id:
+                                log(f"MT5_AUTO_LOGIN: re-authenticated #{security_utils.mask_id(login_id)} on {p}")
+                                return True
+                        last_err = f"login_failed={mt5.last_error()}"
+                else:
+                    last_err = f"init_failed({p})={mt5.last_error()}"
+                    if p and password:
+                        # Direct initialize with credentials from env (never logged)
+                        if mt5.initialize(path=p, login=login_id, password=password, server=server, **kw):
+                            info = mt5.account_info()
+                            if info and info.login == login_id:
+                                log(f"MT5_AUTO_LOGIN: initialized & logged in #{security_utils.mask_id(login_id)} on {p}")
+                                return True
+                        last_err = f"init_login_failed({p})={mt5.last_error()}"
+                mt5.shutdown()
+            if attempt < 2:
+                time.sleep(3 * (attempt + 1))
+        log(f"MT5_ATTACH_ERR: {last_err}")
+        return False
+    finally:
+        # Never retain MT5 password in process env after attach attempt
+        os.environ.pop("EXNESS_MT5_PASSWORD", None)
+        password = ""
 
 
 def strip_suffix(sym: str) -> str:
@@ -249,6 +273,7 @@ def sync_journal(dry_run: bool) -> list[str]:
                 ],
                 check=True,
                 cwd=str(BOOM_ROOT),
+                env=security_utils.sanitized_env(),
             )
             appended += 1
             closed_msgs.append(f"CLOSE {sym} {side} {play} open={din.price} close={dout.price} pnl={pnl:+.2f} ({res_str})")
@@ -367,7 +392,7 @@ def execute_take(take: dict, dry_run: bool) -> str | None:
         "sl": sl,
         "tp": tp,
         "deviation": 20,
-        "magic": MAGIC,
+        "magic": magic_number(),
         "comment": f"boom:{out['play'][:16]}",
         "type_time": mt5.ORDER_TIME_GTC,
         "type_filling": filling_mode_for(sinfo),
@@ -461,13 +486,17 @@ def publish_dashboard(now: dt.datetime, status: str, events: list[str], snap: di
         )
         pub_script = BOOM_ROOT / "dashboard_publish.ps1"
         if pub_script.exists():
-            subprocess.run(
+            pub_res = subprocess.run(
                 ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(pub_script)],
                 check=False,
                 capture_output=True,
                 text=True,
                 timeout=60,
+                env=security_utils.sanitized_env(),
             )
+            if pub_res.returncode != 0:
+                detail = (pub_res.stderr or pub_res.stdout or "").strip()
+                log(f"DASHBOARD_PUB_WARN rc={pub_res.returncode}: {detail}")
     except Exception as ex:
         log(f"DASHBOARD_WARN: {ex}")
 
@@ -487,7 +516,8 @@ def main() -> int:
         log("MARKET_CLOSED (outside Mon-Thu, Fri 00-21, Sun 21-23 UTC); QUIET")
         return 0
     if not attach_mt5():
-        msg = "HUMAN_NEEDED: MT5 initialize failed or wrong account (expected #223914937). Sign into MT5 desktop."
+        acct_tail = security_utils.mask_id(expected_login_id() or None)
+        msg = f"HUMAN_NEEDED: MT5 initialize failed or wrong account (expected #{acct_tail}). Sign into MT5 desktop."
         log(msg)
         notify("Exness Bot: Sign-in needed", msg)
         if not args.dry_run:
@@ -523,6 +553,7 @@ def main() -> int:
                         text=True,
                         cwd=str(BOOM_ROOT),
                         timeout=180,
+                        env=security_utils.sanitized_env(),
                     )
                     decide_out = (proc.stdout or "") + (proc.stderr or "")
                     (RESEARCH / "decide_last.txt").write_text(decide_out, encoding="utf-8")
@@ -585,9 +616,11 @@ def main() -> int:
     if events:
         out_text = "\n".join(events)
         log("EVENTS:\n" + out_text)
-        (LOGS / "last_run.txt").write_text(out_text + "\n", encoding="utf-8")
+        (LOGS / "last_run.txt").write_text(
+            security_utils.mask_text(out_text, mask_balance=True) + "\n", encoding="utf-8"
+        )
         if not args.dry_run:
-            notify("Exness Bot (Boom)", out_text)
+            notify("Exness Bot (Boom)", security_utils.mask_text(out_text, mask_balance=False))
     else:
         log("QUIET")
         (LOGS / "last_run.txt").write_text("QUIET\n", encoding="utf-8")

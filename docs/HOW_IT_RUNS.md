@@ -4,7 +4,7 @@ Times below are **Africa/Accra (UTC+0)** unless a source timestamp is labelled o
 
 ## Account and mandate
 
-- Broker account: Exness Real **#223914937**, nickname Boom.
+- Broker account: Exness Real **#…4937**, nickname Boom.
 - The bot is the brain: it chooses direction, whether to take a setup, and sizing within the fixed 0.01-lot / ~$2 risk rules. Samuel only handles human tasks (sign-in, 2FA, deposits).
 - Samuel's Nov 9 2026 words: "You are the brain, if you keep relying on me for some directions on trade, I won't be happy with you. You own the Capital and the Brain 🧠, I steer affairs that needs human intervention."
 - Samuel's Nov 10 2026 words: "BG Prop Firm is running similar Strategy that you have killed because of account limit, resurrect yourself, and be genius about it. The re is no holy grail, stop researching, start manipulating and inventing on live market."
@@ -77,8 +77,8 @@ From `research/last_boom_state.txt` and the journal (re-read MT5 after cutover):
 - 16 Nov 07:27: balance **$29.08**, equity **$29.53**
 - Journal: 68 trades, 34 wins, 34 losses, net **+$9.03**
 - Last known opens (may already have closed):
-  - EURUSD sell ticket 154379763, entry 1.10212, SL 1.10313, TP 1.10072, ~00:34 16 Nov
-  - USDCAD buy ticket 154462092, entry 1.42765, SL 1.42624, TP 1.42952, ~06:37 16 Nov
+  - EURUSD sell ticket …9763, entry 1.10212, SL 1.10313, TP 1.10072, ~00:34 16 Nov
+  - USDCAD buy ticket …2092, entry 1.42765, SL 1.42624, TP 1.42952, ~06:37 16 Nov
 
 ## Intended operation on the Windows PC
 

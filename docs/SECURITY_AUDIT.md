@@ -88,7 +88,7 @@
 12. **`.gitignore` Secret Pattern Coverage** — **Fixed** (added `.env.*` with `!.env.example`, `*.clixml`, `*.pem`, `*.key`, `*.pfx`, `*.p12`, `youtube_cookies.json`, `trades.db`).
 13. **Unclosed `open()` File Handles Without Explicit UTF-8 Encoding** — **Fixed** in `decide.py`, `place_levels.py`, `learn.py`.
 14. **Legacy Unused Admin/VPS Setup Scripts (`books/vpa_agent_micro/`)** — `master_developer_elevation.ps1`, `aws_vps_setup.ps1`, `enable_developer_admin_setup.ps1`, `setup_portless.ps1` contain broad firewall rules (ports `1000-9999` / `8008`), Defender exclusions, and `hosts` edits. Not used by Boom; documented for owner review/removal.
-15. **Historical Account Login ID (`223914937`) in Docs & Fallback Defaults** — Present in `README.md`, `AGENTS.md`, `GEMINI.md`, `ISSUES.md`, `docs/*.md`, `boom_runner.py`, `mt5_check.py`, `vault_set.ps1`. Retained in operational runtime defaults so live MT5 attachment is unaffected when `.env`/vault is absent.
+15. **Historical Account Login ID (`…4937`) in Docs & Fallback Defaults** — Present in `README.md`, `AGENTS.md`, `GEMINI.md`, `ISSUES.md`, `docs/*.md`, `boom_runner.py`, `mt5_check.py`, `vault_set.ps1`. Retained in operational runtime defaults so live MT5 attachment is unaffected when `.env`/vault is absent.
 16. **Local Git Config Email in `dashboard_publish.ps1:12`** — `samuel@catalpa-automations.local` (internal `.local` address used only for `boom-terminal` commits).
 
 ---
@@ -112,7 +112,33 @@
 
 ---
 
-## 6. Remaining Owner Decisions / Manual Follow-Ups
+## 6. Post-Incident Encryption & Always-On Masking Hardening (2026-12-04 Pass 2)
+
+Triggered by:
+- **Nov 29 – Dec 2 `(-6, 'Terminal: Authorization failed')` outage (`logs/boom_runner.log`):** `run_boom.ps1` and `watchdog.ps1` did not load `vault_load.ps1` (`%USERPROFILE%\.agents-secrets\exness_vault.clixml`), leaving `EXNESS_MT5_PASSWORD` and `EXNESS_MT5_LOGIN` unset during Scheduled Task runs.
+- **Public repository transfer (`amoakoh22/exness-bot`) & silent `boom-terminal` push stall since Nov 29.**
+
+Hardening applied (`security_utils.py`, `vault_set.ps1`, `vault_load.ps1`, `run_boom.ps1`, `watchdog.ps1`, `boom_runner.py`, `mt5_check.py`, `dashboard_build.py`, `decide.py`, `books/vpa_agent_micro/Web Dashboard/server.py`, `.github/workflows/ci.yml`):
+1. **Full DPAPI Encryption of Vault & Local Snapshot:**
+   - `vault_set.ps1` / `vault_load.ps1` now encrypt `EXNESS_MT5_LOGIN_SEC`, `EXNESS_MT5_PASSWORD_SEC`, `EXNESS_MT5_SERVER_SEC`, `NTFY_TOPIC_SEC`, and `HC_PING_URL_SEC` as Windows DPAPI `SecureString`s; existing `%USERPROFILE%\.agents-secrets\exness_vault.clixml` migrated in-place without printing secrets.
+   - `run_boom.ps1` and `watchdog.ps1` (`-SkipPassword`) now dot-source `vault_load.ps1` and wipe sensitive process env vars in `finally`.
+   - `logs/dashboard_snapshot.json` is now encrypted at rest on Windows via `crypt32.dll` DPAPI (`dpapi_v1` envelope in `security_utils.py`), and existing snapshot encrypted in-place.
+2. **Credential Lifetime & Child-Process Isolation:**
+   - `boom_runner.attach_mt5()` wipes `EXNESS_MT5_PASSWORD` from `os.environ` in `finally` immediately after MT5 attachment, and passes `security_utils.sanitized_env()` to all child `subprocess.run` calls.
+   - `publish_dashboard()` logs masked non-zero exit codes from `dashboard_publish.ps1` so push failures are no longer silent.
+3. **Always-On Sensitive Data Masking:**
+   - `security_utils.mask_text()` masks account logins, ticket/deal/position IDs, passwords/tokens, `ntfy.sh`/`hc-ping.com` URLs, local user home paths, and balances across `boom_runner.py` (`logs/boom_runner.log`, `logs/last_run.txt`, stdout), `mt5_check.py`, `watchdog.ps1` (`logs/watchdog.log`), and `dashboard_build.py`.
+   - Existing `logs/boom_runner.log` (365 lines) scrubbed in-place; remaining unmasked login/ticket IDs in public Markdown docs masked to `…4937` / `…9763` / `…2092`, and hardcoded login ID removed from `boom_runner.py` and `mt5_check.py`.
+4. **TLS, Bounded Reads, & Legacy Server/CI Tightening:**
+   - `security_utils.https_urlopen()` enforces `https://`, `TLSv1.2+` default SSL context, and a 2 MiB response cap.
+   - `books/vpa_agent_micro/Web Dashboard/server.py` adds security headers (`nosniff`, `DENY`, `no-referrer`, `CSP`), restricts CORS `allow_headers`, and disables `?token=` URL auth by default.
+   - `.github/workflows/ci.yml` upgraded to `actions/checkout@v7` and `actions/setup-python@v7`.
+
+5. **NTFS ACLs on Secret Stores:** `%USERPROFILE%\.agents-secrets`, `exness_vault.clixml`, and `logs/` all have inheritance disabled (`/inheritance:r`) with explicit ACEs restricted to `SAMUEL-AMOAKOH\KOJO`, `NT AUTHORITY\SYSTEM`, and `BUILTIN\Administrators`.
+
+---
+
+## 7. Remaining Owner Decisions / Manual Follow-Ups
 
 1. **Sync Hardened Dashboard to `amoakoh22/boom-terminal`:** `dashboard/app.js` and `dashboard/index.html` in `exness-bot` are now XSS- and CSP-hardened. They will sync to `amoakoh22/boom-terminal` (`https://amoakoh22.github.io/boom-terminal/`) automatically on the next `dashboard_publish.ps1` run (note: `%LOCALAPPDATA%\boom-terminal-pages` currently has unpushed local commits from 2026-11-30 to 2026-12-02 ahead of `origin/main` and was intentionally left untouched).
 2. **Legacy `books/vpa_agent_micro/` Subtree:** Consider archiving or removing unused reference scripts (`master_developer_elevation.ps1`, `aws_vps_setup.ps1`, `setup_portless.ps1`, `Web Dashboard/`) from `exness-bot` to reduce attack surface and repository size.

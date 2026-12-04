@@ -4,11 +4,11 @@ This is a working list, not a live change log. Research ideas stay off the live 
 
 ## Cutover (needs a human)
 
-- [ ] Samuel confirms when the Grok Bot / box hourly routine should stop trading account #223914937.
+- [ ] Samuel confirms when the Grok Bot / box hourly routine should stop trading account #…4937.
 - [ ] Before that, run `antigravity-migration/SETUP_PROMPT.md` on the Windows PC (install, path adaptation, read-only MT5 attach). Setup must not place trades.
 - [ ] Run `antigravity-migration/TEST_RUN_PROMPT.md` and compare MT5 positions and history to `research/trade_journal.jsonl`.
 - [ ] Enable the Africa/Accra hourly automation on the PC only after the box routine is no longer placing orders. Never double-trade the account.
-- [ ] Re-read open tickets from MT5 at cutover. The 16 Nov 2026 snapshot (EURUSD 154379763, USDCAD 154462092) may already be closed.
+- [ ] Re-read open tickets from MT5 at cutover. The 16 Nov 2026 snapshot (EURUSD …9763, USDCAD …2092) may already be closed.
 
 ## Execution
 

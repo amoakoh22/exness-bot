@@ -6,7 +6,7 @@ This package moves **Exness Bot** from Grok Bot on the shared Linux box to a **G
 
 ## What this bot does
 
-Exness Bot autonomously trades Samuel's **Exness Real account #223914937**, nickname **Boom**, 24/7 during FX market hours. It owns trade direction, sizing within the fixed risk rules, and whether to take or skip a setup. Samuel steers only what needs a human: sign-in, 2FA, deposits, and similar.
+Exness Bot autonomously trades Samuel's **Exness Real account #…4937**, nickname **Boom**, 24/7 during FX market hours. It owns trade direction, sizing within the fixed risk rules, and whether to take or skip a setup. Samuel steers only what needs a human: sign-in, 2FA, deposits, and similar.
 
 Every decision uses three legs:
 
@@ -22,7 +22,7 @@ It learns from every closed trade. `journal_append.py` writes the journal; `lear
 
 ## Deployment status (Windows PC, live since 25 Nov 2026)
 
-The bot now runs on the Windows PC against MT5 desktop (account #223914937, server Exness-MT5Real30). The box/Grok Bot sections further down are kept as history.
+The bot now runs on the Windows PC against MT5 desktop (account #…4937, server Exness-MT5Real30). The box/Grok Bot sections further down are kept as history.
 
 - Runner: `boom_runner.py` via `run_boom.ps1` (Task Scheduler `Exness-Bot-Boom-247`, hourly at :10, FX market hours only). `--dry-run` places nothing.
 - Resilience: `watchdog.ps1` every 5 min restarts only the Exness `terminal64.exe` (matched by exact path, so other MT5 instances such as the prop-firm terminal are untouched). `Exness-Bot-MT5-Autostart` starts MT5 at logon.
@@ -35,8 +35,8 @@ The bot now runs on the Windows PC against MT5 desktop (account #223914937, serv
 - Journal then: 68 closed trades, 34 wins and 34 losses, net +$9.03. (After the 25 Nov catch-up from MT5 history the journal has 122 trades, 60 wins, net +$19.87.)
 - Entry gate (`research/ENTRY_GATE.json`) is **enabled** (Samuel's 10 Nov 2026 order to trade live).
 - Last known open positions (tickets and levels must be confirmed in MT5):
-  - EURUSD sell **154379763**, entry 1.10212, SL 1.10313, TP 1.10072, opened 16 Nov 2026 00:34 GMT, trend pullback, risk about $1.01.
-  - USDCAD buy **154462092**, entry 1.42765, SL 1.42624, TP 1.42952, opened 16 Nov 2026 06:37 GMT, trend pullback, risk about $0.99.
+  - EURUSD sell **…9763**, entry 1.10212, SL 1.10313, TP 1.10072, opened 16 Nov 2026 00:34 GMT, trend pullback, risk about $1.01.
+  - USDCAD buy **…2092**, entry 1.42765, SL 1.42624, TP 1.42952, opened 16 Nov 2026 06:37 GMT, trend pullback, risk about $0.99.
 - What's working: trend pullback is the best live playbook (23 wins in 43 trades, 53.5%, average +$0.18). Breakout is 9/20 (45%). Impulse 2/4. Mean reversion 0/1. AUDUSD and EURUSD have positive learn adjustments; GBPUSD, USDCAD, USDJPY, and NZDUSD have negative ones.
 - Hard stop is equity **$14**. The account is above it.
 
@@ -55,7 +55,7 @@ Stay **QUIET** unless a trade opened or closed, the daily summary is due, equity
 
 ## Connectors and accounts
 
-- **Trading account:** Exness Real #223914937 (Boom). On the box this is the web terminal in the box browser, usually already signed in. On the PC it is the signed-in MT5 desktop terminal.
+- **Trading account:** Exness Real #…4937 (Boom). On the box this is the web terminal in the box browser, usually already signed in. On the PC it is the signed-in MT5 desktop terminal.
 - **MCP connectors:** none are required for trading or for the decision stack.
 - **Do not** use Exness "Sign in with Google" or a vault login. If the session expires, ask Samuel to sign in himself. Open positions keep their fixed SL/TP meanwhile.
 
@@ -81,7 +81,7 @@ Live Boom scripts on the box **do not read any env vars**. Recreate these **name
 
 Recommended for the Windows project (create manually; values stay in the OS env or a local `.env` that is gitignored):
 
-- `EXNESS_MT5_LOGIN` — account login (223914937), only if initialize cannot attach to the already-open terminal
+- `EXNESS_MT5_LOGIN` — account login (…4937), only if initialize cannot attach to the already-open terminal
 - `EXNESS_MT5_PASSWORD` — account password; never hardcode; prefer attaching to the already-signed-in terminal so this is unused
 - `EXNESS_MT5_SERVER` — Exness MT5 server name
 - `EXNESS_MT5_TERMINAL_PATH` — optional path to `terminal64.exe` (often `C:\Program Files\MetaTrader 5 EXNESS\terminal64.exe`)

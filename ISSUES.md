@@ -13,7 +13,7 @@ Suggested milestones: `A-Cutover`, `B-MT5-API`, `C-Risk`, `D-Research`, `E-Growt
 - **Milestone:** A-Cutover
 - **Body:**
 
-The box still runs the hourly Grok Bot routine against the Exness web terminal. The PC should use the MetaTrader5 Python API. Both must not place orders on account 223914937 at the same time.
+The box still runs the hourly Grok Bot routine against the Exness web terminal. The PC should use the MetaTrader5 Python API. Both must not place orders on account …4937 at the same time.
 
 Acceptance: SETUP_PROMPT completed with no orders; TEST_RUN_PROMPT compared MT5 history to `research/trade_journal.jsonl`; Samuel has stopped the box routine; PC cron is enabled with `CRON_TZ=Africa/Accra`; open positions re-read from MT5 (do not trust the 16 Nov 2026 snapshot).
 
@@ -26,7 +26,7 @@ Acceptance: SETUP_PROMPT completed with no orders; TEST_RUN_PROMPT compared MT5 
 - **Milestone:** B-MT5-API
 - **Body:**
 
-Use `mt5.initialize()` with an optional `EXNESS_MT5_TERMINAL_PATH` and no password when the desktop terminal is already signed into account 223914937. Never hardcode or log `EXNESS_MT5_PASSWORD`. If the session is down, ask Samuel to sign in (Remote Control is fine). Do not use Exness Google sign-in or a vault login.
+Use `mt5.initialize()` with an optional `EXNESS_MT5_TERMINAL_PATH` and no password when the desktop terminal is already signed into account …4937. Never hardcode or log `EXNESS_MT5_PASSWORD`. If the session is down, ask Samuel to sign in (Remote Control is fine). Do not use Exness Google sign-in or a vault login.
 
 Acceptance: read-only `account_info` / `positions_get` works on the PC; password does not appear in the repo, logs, or chat.
 

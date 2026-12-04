@@ -18,6 +18,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(os.environ.get("BOOM_ROOT") or Path(__file__).resolve().parent)
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+import security_utils
 RESEARCH = ROOT / "research"
 OUT = ROOT / "dashboard" / "data"
 SNAP_PATH = ROOT / "logs" / "dashboard_snapshot.json"  # private: never published
@@ -76,23 +79,7 @@ def parse_ts(s: str):
 
 def scrub(text: str, show_balance: bool) -> str:
     """Remove tickets, login numbers, secret URLs/paths and (unless allowed) balance lines from published text."""
-    env_login = os.environ.get("EXNESS_MT5_LOGIN", "").strip()
-    out = []
-    for line in str(text).splitlines():
-        if not show_balance and re.match(r"\s*(Balance:|Reconcile:)", line):
-            continue
-        line = re.sub(r"ticket[= ]\d+", "ticket=…", line, flags=re.IGNORECASE)
-        line = re.sub(r"#(\d{5,})", lambda m: "#…" + m.group(1)[-4:], line)
-        line = re.sub(r"\blogin[= ](\d{5,})", lambda m: "login=…" + m.group(1)[-4:], line, flags=re.IGNORECASE)
-        if env_login and len(env_login) >= 5:
-            line = line.replace(env_login, "…" + env_login[-4:])
-        line = re.sub(r"https?://(?:ntfy\.sh|hc-ping\.com)/\S+", "[REDACTED_URL]", line, flags=re.IGNORECASE)
-        line = re.sub(r"[A-Za-z]:\\Users\\[^\\\s\"']+", r"<USER_HOME>", line)
-        line = re.sub(r"(?i)\b(password|passwd|api[_-]?key|secret|token)\s*[:=]\s*\S+", r"\1=[REDACTED]", line)
-        if not show_balance:
-            line = re.sub(r"(bal|eq)=\$[\d.,-]+", r"\1=hidden", line)
-        out.append(line)
-    return "\n".join(out)
+    return security_utils.mask_text(text, mask_balance=not show_balance)
 
 
 def in_fx_market_hours(t: dt.datetime) -> bool:
@@ -250,20 +237,19 @@ def parse_decide(path: Path, now: dt.datetime):
     return d
 
 
-# ---------------------------------------------------------------- snapshot (private) + runs history
+# ---------------------------------------------------------------- snapshot (private, DPAPI-encrypted) + runs history
 def read_snapshot():
-    return read_json(SNAP_PATH, None)
+    return security_utils.read_encrypted_json(SNAP_PATH, None)
 
 
 def write_snapshot(snap: dict):
     if snap:
-        SNAP_PATH.parent.mkdir(parents=True, exist_ok=True)
         snap = dict(snap, ts=iso(now_utc()))
-        SNAP_PATH.write_text(json.dumps(snap), encoding="utf-8")
+        security_utils.write_encrypted_json(SNAP_PATH, snap)
 
 
 def record_run(run: dict, snapshot: dict | None):
-    """Append one real runner execution to runs.json, store snapshot, rebuild data.json."""
+    """Append one real runner execution to runs.json, store DPAPI-encrypted snapshot, rebuild data.json."""
     cfg = load_config()
     OUT.mkdir(parents=True, exist_ok=True)
     runs = read_json(OUT / "runs.json", [])
@@ -274,7 +260,7 @@ def record_run(run: dict, snapshot: dict | None):
         "log": [scrub(x, cfg["show_balance"]) for x in run.get("log", [])],
     }
     runs.append(clean)
-    (OUT / "runs.json").write_text(json.dumps(runs[-MAX_RUNS:]), encoding="utf-8")
+    security_utils.atomic_write_text(OUT / "runs.json", json.dumps(runs[-MAX_RUNS:]))
     write_snapshot(snapshot)
     build()
 
@@ -357,7 +343,7 @@ def build():
         "runs": runs[-40:][::-1],
         "notes": "Runner is deterministic code (decide.py scoring), not a chat agent: 'thought process' is its scored decision trail.",
     }
-    (OUT / "data.json").write_text(json.dumps(data), encoding="utf-8")
+    security_utils.atomic_write_text(OUT / "data.json", json.dumps(data))
     return data
 
 

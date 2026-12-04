@@ -20,7 +20,7 @@ jobs:
       GITLEAKS_VERSION: "8.30.1"
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -45,10 +45,10 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.13"
 
@@ -65,10 +65,10 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.13"
 
@@ -79,7 +79,7 @@ jobs:
 
       - name: Syntax check active Python modules
         run: |
-          python -m py_compile books_rules.py boom_runner.py dashboard_build.py decide.py journal_append.py learn.py mt5_check.py place_levels.py scan.py scan_multi.py sig.py vpa.py research/test_live_risk.py tests/test_security.py
+          python -m py_compile books_rules.py boom_runner.py dashboard_build.py decide.py journal_append.py learn.py mt5_check.py place_levels.py scan.py scan_multi.py security_utils.py sig.py vpa.py research/test_live_risk.py tests/test_security.py
 
       - name: Run offline unit tests
         run: python -m unittest research/test_live_risk.py tests/test_security.py -v

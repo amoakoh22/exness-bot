@@ -50,28 +50,35 @@ app.add_middleware(
     allow_origins=ALLOWED_ORIGINS,
     allow_origin_regex=r"http://.*\.localhost(:\d+)?",
     allow_methods=["GET", "POST"],
-    allow_headers=["*"],
+    allow_headers=["Content-Type", "X-Dashboard-Token"],
 )
 
 DASHBOARD_TOKEN = os.getenv("DASHBOARD_TOKEN", "").strip()
+ALLOW_QUERY_TOKEN = os.getenv("DASHBOARD_ALLOW_QUERY_TOKEN", "0") == "1"
 _LOOPBACK_HOSTS = {"127.0.0.1", "::1", "localhost"}
 
 
 @app.middleware("http")
 async def restrict_remote_access(request, call_next):
-    """Allow loopback freely; require DASHBOARD_TOKEN for anything remote. Disable response caching for API endpoints."""
+    """Allow loopback freely; require DASHBOARD_TOKEN header for anything remote. Add security headers."""
     client_host = request.client.host if request.client else ""
     if client_host not in _LOOPBACK_HOSTS:
-        supplied = request.headers.get("x-dashboard-token") or request.query_params.get("token", "")
+        supplied = request.headers.get("x-dashboard-token") or (
+            request.query_params.get("token", "") if ALLOW_QUERY_TOKEN else ""
+        )
         if not DASHBOARD_TOKEN or not secrets.compare_digest(supplied, DASHBOARD_TOKEN):
             return JSONResponse(
                 status_code=403,
-                content={"detail": "Forbidden: remote access requires a valid DASHBOARD_TOKEN."},
+                content={"detail": "Forbidden: remote access requires a valid X-Dashboard-Token header."},
             )
     response = await call_next(request)
     response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
     response.headers["Pragma"] = "no-cache"
     response.headers["Expires"] = "0"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Content-Security-Policy"] = "default-src 'self'; object-src 'none'; frame-ancestors 'none'"
     return response
 
 import MetaTrader5 as mt5

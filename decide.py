@@ -9,6 +9,7 @@ BOOM_ROOT = Path(os.environ.get('BOOM_ROOT') or Path(__file__).resolve().parent)
 if str(BOOM_ROOT) not in sys.path:
     sys.path.insert(0, str(BOOM_ROOT))
 from scan_multi import SY, scan, mk, clip_sl_tp, get, risk_from_dist, floor_price, spread_price, MAX_RISK
+import security_utils
 
 NOW = dt.datetime.now(dt.timezone.utc)
 CCY = lambda s: ('XAU', 'USD') if s == 'XAUUSD' else (s[:3], s[3:])
@@ -18,12 +19,9 @@ _CALENDAR_URL = 'https://nfs.faireconomy.media/ff_calendar_thisweek.json'
 
 def calendar():
     try:
-        if urllib.parse.urlparse(_CALENDAR_URL).scheme != 'https':
-            raise ValueError('calendar URL must use https')
         req = urllib.request.Request(_CALENDAR_URL, headers={'User-Agent': 'Mozilla/5.0'})
-        # Scheme validated to https above
-        with urllib.request.urlopen(req, timeout=15) as resp:  # nosec B310
-            ev = json.load(resp)
+        raw = security_utils.https_urlopen(req, timeout=15)
+        ev = json.loads(raw.decode('utf-8'))
         out = []
         for e in ev:
             t = dt.datetime.fromisoformat(e['date']).astimezone(dt.timezone.utc)

@@ -4,7 +4,7 @@ Copy everything between the lines into a new Google Antigravity project named **
 
 ---
 
-You are setting up the Exness Bot (Boom) project on this Windows PC. Samuel is moving this bot off Grok Bot. This PC already has MetaTrader 5 desktop installed, usually already signed into Exness Real account #223914937 (Boom). He controls the PC from his phone via Remote Control.
+You are setting up the Exness Bot (Boom) project on this Windows PC. Samuel is moving this bot off Grok Bot. This PC already has MetaTrader 5 desktop installed, usually already signed into Exness Real account #…4937 (Boom). He controls the PC from his phone via Remote Control.
 
 Goal of this session: install dependencies, copy the bot files into this project, adapt hardcoded Linux paths, switch execution from the Exness web terminal to the MetaTrader5 Python API, and verify read-only access. **Do not place, modify, or close any orders during setup. Do not stop any routine that may still be running on the old box. Do not push, upload, or message anyone except to report setup results to Samuel if he is watching this session.**
 
@@ -38,15 +38,15 @@ The box scripts hardcode Linux paths. On this PC, introduce a single root and ch
 
 ## 4. MT5 connection (read-only in this session)
 
-- MetaTrader 5 desktop should already be running and signed into Exness Real #223914937. Prefer `mt5.initialize()` with an optional `path` to `terminal64.exe` (try `EXNESS_MT5_TERMINAL_PATH`, or `C:\Program Files\MetaTrader 5 EXNESS\terminal64.exe`, or the standard `C:\Program Files\MetaTrader 5\terminal64.exe`) and **no login/password arguments**, so you attach to the already-signed-in terminal.
+- MetaTrader 5 desktop should already be running and signed into Exness Real #…4937. Prefer `mt5.initialize()` with an optional `path` to `terminal64.exe` (try `EXNESS_MT5_TERMINAL_PATH`, or `C:\Program Files\MetaTrader 5 EXNESS\terminal64.exe`, or the standard `C:\Program Files\MetaTrader 5\terminal64.exe`) and **no login/password arguments**, so you attach to the already-signed-in terminal.
 - **Never hardcode the account password.** Do not read, print, or paste `EXNESS_MT5_PASSWORD`. If initialize fails because no terminal session is open, tell Samuel he needs to sign in on this PC himself. Do not use Exness Google sign-in or a vault login from the agent.
 - If and only if initialize-without-password fails and Samuel has already put values in environment variables, you may call initialize with login from `EXNESS_MT5_LOGIN`, password from `EXNESS_MT5_PASSWORD`, and server from `EXNESS_MT5_SERVER` — reading them from the environment, never echoing the password.
 - Then, read-only:
-  - `account_info()`: login must be 223914937; record balance, equity, margin free, currency, server, trade_allowed
+  - `account_info()`: login must be …4937; record balance, equity, margin free, currency, server, trade_allowed
   - `positions_get()`: ticket, symbol, type, volume, price_open, sl, tp, profit
   - recent deals / closed history, enough to compare against `research/trade_journal.jsonl`
 - Confirm equity is above $14. If it is not, say so and place nothing (you were already placing nothing).
-- Compare open tickets to the last-known pair from the migration notes (EURUSD sell 154379763, USDCAD buy 154462092). Those may already have closed. Trust MT5, not the notes.
+- Compare open tickets to the last-known pair from the migration notes (EURUSD sell …9763, USDCAD buy …2092). Those may already have closed. Trust MT5, not the notes.
 - Do not call `order_send`, `order_check` for a live fill, or any modify/close.
 
 ## 5. Verify the decision stack (still no orders)

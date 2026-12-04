@@ -4,7 +4,7 @@ Paste this into the Exness Bot Antigravity project on Samuel's Windows PC when y
 
 ---
 
-This is a dry-run of Exness Bot (Boom) against Exness Real #223914937. **Place no orders. Do not modify or close any position. Do not change ENTRY_GATE.json. Do not write to the trade journal except in a temp preview if you must; prefer read-only.** Follow AGENTS.md risk rules when you *describe* what you would have done.
+This is a dry-run of Exness Bot (Boom) against Exness Real #…4937. **Place no orders. Do not modify or close any position. Do not change ENTRY_GATE.json. Do not write to the trade journal except in a temp preview if you must; prefer read-only.** Follow AGENTS.md risk rules when you *describe* what you would have done.
 
 ## 1. Attach to MT5 (read-only)
 
@@ -15,7 +15,7 @@ This is a dry-run of Exness Bot (Boom) against Exness Real #223914937. **Place n
 
 Print:
 
-- login (must be 223914937), server, balance, equity, margin free, currency, trade_allowed
+- login (must be …4937), server, balance, equity, margin free, currency, trade_allowed
 - If equity < $14: say the hard stop would fire; you would place nothing and notify Samuel. Continue the rest of the dry-run as read-only.
 - Every open position: ticket, symbol, side, volume (expect 0.01), entry, current price, SL, TP, profit
 - Confirm SL and TP are attached on each open position. If a level is missing, say you *would* add it by modify using the stored original levels in `research/open_reasons.json` if known — but do not modify now.

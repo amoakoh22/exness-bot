@@ -216,7 +216,12 @@ def sync_journal(dry_run: bool) -> list[str]:
                 pass
 
     now = dt.datetime.now(dt.timezone.utc)
-    deals = mt5.history_deals_get(now - dt.timedelta(days=20), now) or []
+    deals = []
+    for _attempt in range(4):
+        deals = mt5.history_deals_get(now - dt.timedelta(days=20), now + dt.timedelta(days=1)) or []
+        if deals:
+            break
+        time.sleep(3)
     by_pos = {}
     for d in deals:
         if d.position_id:

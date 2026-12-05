@@ -16,6 +16,10 @@ on:
         description: "Bypass FX market-hours check (useful for weekend dry-runs)"
         type: boolean
         default: false
+      sync_only:
+        description: "Sync MT5 history, journal, learn weights, and live boom-terminal dashboard without placing new orders"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -122,6 +126,9 @@ jobs:
           if ("${{ github.event_name }}" -eq "workflow_dispatch" -and "${{ inputs.ignore_hours }}" -eq "true") {
             $argsList += "--ignore-hours"
           }
+          if ("${{ github.event_name }}" -eq "workflow_dispatch" -and "${{ inputs.sync_only }}" -eq "true") {
+            $argsList += "--sync-only"
+          }
           python boom_runner.py @argsList
           $rc = $LASTEXITCODE
           Get-Process -Name "terminal64" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
@@ -133,9 +140,9 @@ jobs:
         run: |
           git config user.name "exness-bot-cloud[bot]"
           git config user.email "exness-bot-cloud[bot]@users.noreply.github.com"
-          git add research/trade_journal.jsonl research/open_reasons.json research/learn_weights.json 2>/dev/null || true
+          git add research/trade_journal.jsonl research/open_reasons.json research/learn_weights.json dashboard/data/data.json dashboard/data/runs.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
-            git commit -m "chore(cloud): sync Boom journal & learn weights [skip ci]"
+            git commit -m "chore(cloud): sync Boom journal, learn weights & dashboard [skip ci]"
             git pull --rebase --autostash origin main
             git push origin HEAD:main
           else

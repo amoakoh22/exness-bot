@@ -505,6 +505,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true", help="Run full pipeline without placing orders or mutating journal")
     parser.add_argument("--ignore-hours", action="store_true", help="Bypass FX market-hours schedule check")
+    parser.add_argument("--sync-only", action="store_true", help="Sync MT5 history/journal/learn/dashboard without placing new orders")
     args = parser.parse_args()
 
     os.environ["BOOM_ROOT"] = str(BOOM_ROOT)
@@ -512,7 +513,7 @@ def main() -> int:
         sys.path.insert(0, str(BOOM_ROOT))
 
     now = dt.datetime.now(dt.timezone.utc)
-    if not args.ignore_hours and not in_fx_market_hours(now):
+    if not args.ignore_hours and not args.sync_only and not in_fx_market_hours(now):
         log("MARKET_CLOSED (outside Mon-Thu, Fri 00-21, Sun 21-23 UTC); QUIET")
         return 0
     if not attach_mt5():
@@ -535,7 +536,9 @@ def main() -> int:
 
         events.extend(sync_journal(args.dry_run))
 
-        if equity < HARD_STOP_EQUITY:
+        if args.sync_only:
+            log("SYNC_ONLY mode: journal synced; skipping new entries.")
+        elif equity < HARD_STOP_EQUITY:
             msg = f"HARD_STOP: Equity ${equity:.2f} < ${HARD_STOP_EQUITY:.2f}. Trading halted; no new orders."
             log(msg)
             events.append(msg)

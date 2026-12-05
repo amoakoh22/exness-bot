@@ -29,20 +29,20 @@
    "score_adj": 0.0
   },
   "unknown": {
-   "n": 52,
-   "wins": 24,
-   "winrate": 0.462,
+   "n": 62,
+   "wins": 29,
+   "winrate": 0.468,
    "avg_pnl": 0.16,
    "score_adj": 0.0
   }
  },
  "sym": {
   "USDJPY": {
-   "n": 15,
-   "wins": 6,
-   "winrate": 0.4,
-   "avg_pnl": -0.09,
-   "score_adj": -1.0
+   "n": 20,
+   "wins": 9,
+   "winrate": 0.45,
+   "avg_pnl": 0.01,
+   "score_adj": 0.0
   },
   "GBPUSD": {
    "n": 8,
@@ -59,17 +59,17 @@
    "score_adj": -1.5
   },
   "AUDUSD": {
-   "n": 35,
-   "wins": 20,
-   "winrate": 0.571,
-   "avg_pnl": 0.3,
+   "n": 36,
+   "wins": 21,
+   "winrate": 0.583,
+   "avg_pnl": 0.33,
    "score_adj": 0.0
   },
   "NZDUSD": {
-   "n": 16,
+   "n": 18,
    "wins": 8,
-   "winrate": 0.5,
-   "avg_pnl": -0.11,
+   "winrate": 0.444,
+   "avg_pnl": -0.2,
    "score_adj": -1.0
   },
   "GBPJPY": {
@@ -80,17 +80,17 @@
    "score_adj": 0.0
   },
   "EURUSD": {
-   "n": 28,
+   "n": 29,
    "wins": 16,
-   "winrate": 0.571,
-   "avg_pnl": 0.43,
+   "winrate": 0.552,
+   "avg_pnl": 0.38,
    "score_adj": 0.0
   },
   "EURJPY": {
-   "n": 6,
-   "wins": 4,
-   "winrate": 0.667,
-   "avg_pnl": 0.98,
+   "n": 7,
+   "wins": 5,
+   "winrate": 0.714,
+   "avg_pnl": 1.05,
    "score_adj": 1.0
   },
   "XAUUSD": {
@@ -101,5 +101,5 @@
    "score_adj": 0.0
   }
  },
- "updated": "2026-11-25T21:37:59+00:00"
+ "updated": "2026-12-05T01:30:51+00:00"
 }

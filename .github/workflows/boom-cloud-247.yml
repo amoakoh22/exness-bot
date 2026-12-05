@@ -1,11 +1,6 @@
-name: Exness Bot (Boom) Cloud 24/7
+name: Exness Bot (Boom) MetaApi Cloud (Optional)
 
 on:
-  schedule:
-    # Africa/Accra is UTC+0 year-round (GitHub Actions cron runs in UTC)
-    - cron: "10 * * * 1-4"     # Mon-Thu, every hour at :10
-    - cron: "10 0-21 * * 5"    # Fri 00:10-21:10
-    - cron: "10 21-23 * * 0"   # Sun 21:10-23:10 (reopen)
   workflow_dispatch:
     inputs:
       dry_run:

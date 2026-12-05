@@ -1,0 +1,134 @@
+name: Exness Bot (Boom) Free Cloud 24/7
+
+on:
+  schedule:
+    # Africa/Accra is UTC+0 year-round (GitHub Actions cron runs in UTC)
+    - cron: "10 * * * 1-4"     # Mon-Thu, every hour at :10
+    - cron: "10 0-21 * * 5"    # Fri 00:10-21:10
+    - cron: "10 21-23 * * 0"   # Sun 21:10-23:10 (reopen)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry-run only (no orders placed, no journal/state committed)"
+        type: boolean
+        default: true
+      ignore_hours:
+        description: "Bypass FX market-hours check (useful for weekend dry-runs)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: boom-windows-cloud-247
+  cancel-in-progress: false
+
+jobs:
+  run-boom:
+    name: Hourly Free Windows Cloud MT5 Run
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "requirements.txt"
+
+      - name: Install Python dependencies (including MetaTrader5)
+        shell: pwsh
+        run: python -m pip install --no-cache-dir -r requirements.txt
+
+      - name: Cache Exness MetaTrader 5 terminal
+        id: mt5-cache
+        uses: actions/cache@v4
+        with:
+          path: C:\MT5-Exness
+          key: mt5-${{ runner.os }}-v1
+
+      - name: Install Exness MetaTrader 5 silently (if not cached)
+        if: steps.mt5-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $mt5Dir = "C:\MT5-Exness"
+          $mt5Exe = Join-Path $mt5Dir "terminal64.exe"
+          if (-not (Test-Path $mt5Exe)) {
+            $installer = Join-Path $env:TEMP "exness5setup.exe"
+            Invoke-WebRequest -Uri "https://download.mql5.com/cdn/web/exness.technologies.ltd/mt5/exness5setup.exe" -OutFile $installer
+            $proc = Start-Process -FilePath $installer -ArgumentList "/auto", "/path:`"$mt5Dir`"" -PassThru
+            $deadline = (Get-Date).AddSeconds(150)
+            while ((Get-Date) -lt $deadline) {
+              if ((Test-Path $mt5Exe) -and $proc.HasExited) { break }
+              if ((Test-Path $mt5Exe) -and (Get-Process -Name "terminal64" -ErrorAction SilentlyContinue)) { break }
+              Start-Sleep -Seconds 3
+            }
+            Get-Process -Name "terminal64","exness5setup","metaeditor64" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            Remove-Item $installer -Force -ErrorAction SilentlyContinue
+          }
+          if (-not (Test-Path $mt5Exe)) {
+            Write-Error "Exness MT5 terminal64.exe was not found at $mt5Exe after install"
+            exit 1
+          }
+          Get-Item $mt5Exe | Select-Object FullName, Length
+
+      - name: Check Exness MT5 credentials
+        id: cfg
+        shell: pwsh
+        env:
+          EXNESS_MT5_LOGIN: ${{ secrets.EXNESS_MT5_LOGIN }}
+          EXNESS_MT5_PASSWORD: ${{ secrets.EXNESS_MT5_PASSWORD }}
+        run: |
+          python -c "import MetaTrader5 as mt5; print('MetaTrader5 module version:', mt5.__version__)"
+          if ([string]::IsNullOrWhiteSpace($env:EXNESS_MT5_LOGIN) -or [string]::IsNullOrWhiteSpace($env:EXNESS_MT5_PASSWORD)) {
+            "configured=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            Write-Host "::notice::EXNESS_MT5_LOGIN and/or EXNESS_MT5_PASSWORD secrets are not set yet. MT5 terminal and Python package verified OK."
+          } else {
+            "configured=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          }
+
+      - name: Run Exness Bot (Boom)
+        if: steps.cfg.outputs.configured == 'true'
+        shell: pwsh
+        env:
+          BOOM_ROOT: ${{ github.workspace }}
+          EXNESS_MT5_LOGIN: ${{ secrets.EXNESS_MT5_LOGIN }}
+          EXNESS_MT5_PASSWORD: ${{ secrets.EXNESS_MT5_PASSWORD }}
+          EXNESS_MT5_SERVER: ${{ vars.EXNESS_MT5_SERVER || 'Exness-MT5Real30' }}
+          EXNESS_MT5_TERMINAL_PATH: C:\MT5-Exness\terminal64.exe
+          EXNESS_MT5_PORTABLE: "1"
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          HC_PING_URL: ${{ secrets.HC_PING_URL }}
+        run: |
+          $argsList = @()
+          if ("${{ github.event_name }}" -eq "workflow_dispatch" -and "${{ inputs.dry_run }}" -eq "true") {
+            $argsList += "--dry-run"
+          }
+          if ("${{ github.event_name }}" -eq "workflow_dispatch" -and "${{ inputs.ignore_hours }}" -eq "true") {
+            $argsList += "--ignore-hours"
+          }
+          python boom_runner.py @argsList
+          $rc = $LASTEXITCODE
+          Get-Process -Name "terminal64" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          exit $rc
+
+      - name: Commit updated journal & learn weights
+        if: steps.cfg.outputs.configured == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run == true)
+        shell: bash
+        run: |
+          git config user.name "exness-bot-cloud[bot]"
+          git config user.email "exness-bot-cloud[bot]@users.noreply.github.com"
+          git add research/trade_journal.jsonl research/open_reasons.json research/learn_weights.json research/daily_summary_state.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(cloud): sync Boom journal & learn weights [skip ci]"
+            git push origin HEAD:main
+          else
+            echo "No state changes to commit."
+          fi

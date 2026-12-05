@@ -44,7 +44,7 @@ jobs:
 
       - name: Install Python dependencies (including MetaTrader5)
         shell: pwsh
-        run: python -m pip install --no-cache-dir -r requirements.txt
+        run: python -m pip install -r requirements.txt
 
       - name: Cache Exness MetaTrader 5 terminal
         id: mt5-cache

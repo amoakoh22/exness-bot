@@ -206,14 +206,16 @@ BLOCKED_PLAYS = {'mean_revert'}
 BREAKOUT_MIN_SCORE = 4.0
 
 
-def usd_direction(sym, side):
-    """Return 'LONG_USD', 'SHORT_USD', or None for non-USD crosses."""
+def ccy_exposures(sym, side):
+    """Return directional exposures on major shared drivers (USD, JPY) to block correlated double-bets."""
     b, q = CCY(sym)
-    if b == 'USD':
-        return 'LONG_USD' if side == 'BUY' else 'SHORT_USD'
-    if q == 'USD':
-        return 'SHORT_USD' if side == 'BUY' else 'LONG_USD'
-    return None
+    sd = 1 if side == 'BUY' else -1
+    out = set()
+    if b in ('USD', 'JPY'):
+        out.add((b, sd))
+    if q in ('USD', 'JPY'):
+        out.add((q, -sd))
+    return out
 
 
 rows = []
@@ -266,17 +268,17 @@ for r in cands:
                      reason='; '.join(reason) or r['note']))
 
 rows.sort(key=lambda x: -x['score'])
-seen, seen_usd_dirs, takes = set(), set(), 0
+seen, seen_ccy_dirs, takes = set(), set(), 0
 for x in rows:
     if x['decision'] == 'TAKE':
-        udir = usd_direction(x['sym'], x['sig'])
+        exps = ccy_exposures(x['sym'], x['sig'])
         if x['sym'] in seen or takes >= 2:
             x['decision'] = 'SKIP'; x['reason'] = 'lower-ranked (dup symbol or 2-slot cap)'
-        elif udir and udir in seen_usd_dirs:
-            x['decision'] = 'SKIP'; x['reason'] = f'USD correlation guard ({udir} already taken)'
+        elif exps & seen_ccy_dirs:
+            x['decision'] = 'SKIP'; x['reason'] = f'currency correlation guard ({sorted(exps & seen_ccy_dirs)} already taken)'
         else:
             seen.add(x['sym']); takes += 1
-            if udir: seen_usd_dirs.add(udir)
+            seen_ccy_dirs |= exps
 
 print('UTC', NOW.strftime('%Y-%m-%d %H:%M'), '| NEWS_SRC', NEWS_SRC)
 print('SENTIMENT', SENT)

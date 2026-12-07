@@ -544,14 +544,21 @@ def main() -> int:
 
         events.extend(sync_journal(args.dry_run))
 
-        open_usd_dirs = set()
+        def _ccy_exps(sym_name: str, side_name: str) -> set[tuple[str, int]]:
+            sd = 1 if side_name == "BUY" else -1
+            b, q = ("XAU", "USD") if sym_name == "XAUUSD" else (sym_name[:3], sym_name[3:])
+            res = set()
+            if b in ("USD", "JPY"):
+                res.add((b, sd))
+            if q in ("USD", "JPY"):
+                res.add((q, -sd))
+            return res
+
+        open_ccy_dirs: set[tuple[str, int]] = set()
         for p in positions:
             psym = strip_suffix(p.symbol)
             pside = "BUY" if p.type == mt5.POSITION_TYPE_BUY else "SELL"
-            if psym.startswith("USD"):
-                open_usd_dirs.add("LONG_USD" if pside == "BUY" else "SHORT_USD")
-            elif psym.endswith("USD") or psym == "XAUUSD":
-                open_usd_dirs.add("SHORT_USD" if pside == "BUY" else "LONG_USD")
+            open_ccy_dirs |= _ccy_exps(psym, pside)
 
         # Hard daily realized loss cap (UTC day)
         today_str = now.strftime("%Y-%m-%d")
@@ -625,22 +632,16 @@ def main() -> int:
                             if profit_lock_active and float(t.get("score") or 0) < LOCK_MIN_SCORE:
                                 log(f"SKIP {t['sym']}: profit-lock requires score >= {LOCK_MIN_SCORE} (got {t.get('score')})")
                                 continue
-                            tsym, tside = t["sym"], t.get("sig", "")
-                            tudir = None
-                            if tsym.startswith("USD"):
-                                tudir = "LONG_USD" if tside == "BUY" else "SHORT_USD"
-                            elif tsym.endswith("USD") or tsym == "XAUUSD":
-                                tudir = "SHORT_USD" if tside == "BUY" else "LONG_USD"
-                            if tudir and tudir in open_usd_dirs:
-                                log(f"SKIP {tsym}: USD correlation guard ({tudir} already open)")
+                            texps = _ccy_exps(t["sym"], t.get("sig", ""))
+                            if texps & open_ccy_dirs:
+                                log(f"SKIP {t['sym']}: currency correlation guard ({sorted(texps & open_ccy_dirs)} already open)")
                                 continue
                             ev = execute_take(t, args.dry_run)
                             if ev:
                                 events.append(ev)
                                 if ev.startswith("OPEN ") or ev.startswith("WOULD_OPEN "):
                                     open_syms.add(t["sym"])
-                                    if tudir:
-                                        open_usd_dirs.add(tudir)
+                                    open_ccy_dirs |= texps
                 except subprocess.TimeoutExpired:
                     err_msg = "DECIDE_TIMEOUT: decide.py exceeded 180s"
                     log(err_msg)

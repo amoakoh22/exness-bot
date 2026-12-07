@@ -2,10 +2,12 @@ name: Exness Bot (Boom) Free Cloud 24/7
 
 on:
   schedule:
-    # Africa/Accra is UTC+0 year-round (GitHub Actions cron runs in UTC)
-    - cron: "10 * * * 1-4"     # Mon-Thu, every hour at :10
-    - cron: "10 0-21 * * 5"    # Fri 00:10-21:10
-    - cron: "10 21-23 * * 0"   # Sun 21:10-23:10 (reopen)
+    # Africa/Accra is UTC+0 year-round (GitHub Actions cron runs in UTC; :13 avoids :00/:10/:30 load)
+    - cron: "13 * * * 1-4"     # Mon-Thu, every hour at :13
+    - cron: "13 0-21 * * 5"    # Fri 00:13-21:13
+    - cron: "13 21-23 * * 0"   # Sun 21:13-23:13 (reopen)
+  repository_dispatch:
+    types: [scheduled-boom]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -119,6 +121,24 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           HC_PING_URL: ${{ secrets.HC_PING_URL }}
         run: |
+          # Pre-start MT5 portable with Algo Trading enabled so order_send never hits retcode=10027
+          $cfgDir = "C:\MT5-Exness\config"
+          New-Item -ItemType Directory -Force -Path $cfgDir | Out-Null
+          $algoIni = Join-Path $cfgDir "cloud_algo.ini"
+          $iniLines = @(
+            "[Common]",
+            "NewsEnable=0",
+            "[Experts]",
+            "Enabled=1",
+            "AllowLiveTrading=1",
+            "AllowDllImport=0",
+            "Account=0",
+            "Profile=0"
+          )
+          [System.IO.File]::WriteAllLines($algoIni, $iniLines, [System.Text.Encoding]::ASCII)
+          Start-Process -FilePath "C:\MT5-Exness\terminal64.exe" -ArgumentList "/portable", "/config:$algoIni"
+          Start-Sleep -Seconds 8
+
           $argsList = @()
           if ("${{ github.event_name }}" -eq "workflow_dispatch" -and "${{ inputs.dry_run }}" -eq "true") {
             $argsList += "--dry-run"
@@ -132,6 +152,7 @@ jobs:
           python boom_runner.py @argsList
           $rc = $LASTEXITCODE
           Get-Process -Name "terminal64" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Remove-Item $algoIni -Force -ErrorAction SilentlyContinue
           exit $rc
 
       - name: Commit updated journal & learn weights

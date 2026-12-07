@@ -608,5 +608,20 @@
   "lots": 0.01,
   "score": 5.0,
   "note": "decide.py score 5.0 4H down below EMA20; risk ~$0.94"
+ },
+ "162822450": {
+  "sym": "EURJPY",
+  "side": "SELL",
+  "play": "trend_pullback",
+  "ticket": "162822450",
+  "entry_time": "2026-12-07T08:02:32Z",
+  "fill": 173.989,
+  "orig_sl": 174.156,
+  "orig_tp": 173.757,
+  "post_fill_sl": 174.158,
+  "post_fill_tp": 173.759,
+  "lots": 0.01,
+  "score": 4.5,
+  "note": "decide.py score 4.5 4H down below EMA20; risk ~$1.05"
  }
 }

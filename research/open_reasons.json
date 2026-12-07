@@ -593,5 +593,20 @@
   "lots": 0.01,
   "score": 3.5,
   "note": "decide.py score 3.5 4H down below EMA20; risk ~$1.11"
+ },
+ "162744168": {
+  "sym": "AUDUSD",
+  "side": "SELL",
+  "play": "trend_pullback",
+  "ticket": "162744168",
+  "entry_time": "2026-12-07T03:35:22Z",
+  "fill": 0.65817,
+  "orig_sl": 0.65911,
+  "orig_tp": 0.6569,
+  "post_fill_sl": 0.65911,
+  "post_fill_tp": 0.6569,
+  "lots": 0.01,
+  "score": 5.0,
+  "note": "decide.py score 5.0 4H down below EMA20; risk ~$0.94"
  }
 }

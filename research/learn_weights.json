@@ -1,10 +1,10 @@
 {
  "play": {
   "trend_pullback": {
-   "n": 46,
+   "n": 47,
    "wins": 25,
-   "winrate": 0.543,
-   "avg_pnl": 0.21,
+   "winrate": 0.532,
+   "avg_pnl": 0.18,
    "score_adj": 0.0
   },
   "breakout": {
@@ -59,10 +59,10 @@
    "score_adj": -1.5
   },
   "AUDUSD": {
-   "n": 36,
+   "n": 37,
    "wins": 21,
-   "winrate": 0.583,
-   "avg_pnl": 0.33,
+   "winrate": 0.568,
+   "avg_pnl": 0.3,
    "score_adj": 0.0
   },
   "NZDUSD": {
@@ -101,5 +101,5 @@
    "score_adj": 0.0
   }
  },
- "updated": "2026-12-07T07:12:13+00:00"
+ "updated": "2026-12-07T07:47:07+00:00"
 }

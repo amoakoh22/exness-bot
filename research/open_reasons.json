@@ -578,5 +578,20 @@
   "note": "decide.py score 2.75 4H up above EMA20, sent neutral; quote 1.42749/1.42765; risk ~$0.99",
   "post_fill_sl": 1.42624,
   "post_fill_tp": 1.42952
+ },
+ "162711273": {
+  "sym": "EURUSD",
+  "side": "SELL",
+  "play": "trend_pullback",
+  "ticket": "162711273",
+  "entry_time": "2026-12-07T01:35:46Z",
+  "fill": 1.0820500000000002,
+  "orig_sl": 1.08316,
+  "orig_tp": 1.08047,
+  "post_fill_sl": 1.08316,
+  "post_fill_tp": 1.08047,
+  "lots": 0.01,
+  "score": 3.5,
+  "note": "decide.py score 3.5 4H down below EMA20; risk ~$1.11"
  }
 }

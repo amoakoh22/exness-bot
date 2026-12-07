@@ -638,5 +638,35 @@
   "lots": 0.01,
   "score": 5.0,
   "note": "decide.py score 5.0 4H down below EMA20; risk ~$1.47"
+ },
+ "163061829": {
+  "sym": "EURJPY",
+  "side": "SELL",
+  "play": "trend_pullback",
+  "ticket": "163061829",
+  "entry_time": "2026-12-07T15:12:27Z",
+  "fill": 174.09,
+  "orig_sl": 174.298,
+  "orig_tp": 173.802,
+  "post_fill_sl": 174.298,
+  "post_fill_tp": 173.802,
+  "lots": 0.01,
+  "score": 5.5,
+  "note": "decide.py score 5.5 4H down below EMA20; risk ~$1.30"
+ },
+ "163061845": {
+  "sym": "GBPJPY",
+  "side": "SELL",
+  "play": "trend_pullback",
+  "ticket": "163061845",
+  "entry_time": "2026-12-07T15:12:29Z",
+  "fill": 208.211,
+  "orig_sl": 208.463,
+  "orig_tp": 207.863,
+  "post_fill_sl": 208.463,
+  "post_fill_tp": 207.863,
+  "lots": 0.01,
+  "score": 5.0,
+  "note": "decide.py score 5.0 4H down below EMA20; risk ~$1.57"
  }
 }

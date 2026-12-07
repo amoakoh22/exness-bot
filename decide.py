@@ -194,12 +194,40 @@ COOL_SYMS = recent_sl_symbols(_JOURNAL)
 print(f'STREAK {STREAK} (guard {"ON" if STREAK >= STREAK_ON else "off"}; '
       f'min_score={STREAK_MIN_SCORE} when on; cool_syms_2h={sorted(COOL_SYMS) or "-"})')
 
+# ---------- PROFIT-FIRST HARD FILTERS (7 Dec 2026 Forensic Audit of 135 live trades)
+# Cut all negative/flat expectancy leaks immediately:
+# - Symbols cut: GBPUSD (-$4.85, 12.5% WR), NZDUSD (-$3.57, 44% WR), USDCAD (-$1.46, 33% WR),
+#   USDJPY (+$0.21 over 20 trades = spread churn), XAUUSD (-$0.39).
+# - Session cut: Asia 00:00-06:59 UTC (-$4.12, 40% WR, 29.6% of all gross losses) & rollover 21-23 UTC.
+# - Playbooks cut: mean_revert (0% WR, -$1.29); breakout requires score >= 4.0 (45% WR, PF 1.14).
+ALLOWED_SYMS = {'EURUSD', 'AUDUSD', 'EURJPY', 'GBPJPY'}
+ACTIVE_UTC_HOURS = range(7, 21)  # London (07-12 UTC) + NY (13-20 UTC) only
+BLOCKED_PLAYS = {'mean_revert'}
+BREAKOUT_MIN_SCORE = 4.0
+
+
+def usd_direction(sym, side):
+    """Return 'LONG_USD', 'SHORT_USD', or None for non-USD crosses."""
+    b, q = CCY(sym)
+    if b == 'USD':
+        return 'LONG_USD' if side == 'BUY' else 'SHORT_USD'
+    if q == 'USD':
+        return 'SHORT_USD' if side == 'BUY' else 'LONG_USD'
+    return None
+
+
 rows = []
 for r in cands:
     fok, fev = fund_check(r['sym'])
     sa = sent_align(r['sym'], r['sig'])
     ts_ = tech_score(r, moms.get(r['sym']))
     reason = []
+    if r['sym'] not in ALLOWED_SYMS:
+        reason.append(f"profit-first symbol kill-switch ({r['sym']} cut)")
+    if NOW.hour not in ACTIVE_UTC_HOURS:
+        reason.append(f"session block ({NOW.hour:02d}Z outside London/NY 07-20Z)")
+    if r['play'] in BLOCKED_PLAYS:
+        reason.append(f"playbook kill-switch ({r['play']} cut)")
     # Defense in depth: recompute from exact emitted levels, not rounded dollar display.
     # STOPFIX: risk/floor measured on the fill-referenced distance (spread already inside sl_dist).
     full_risk = risk_from_dist(r['sym'], r['px'], r['sl_dist'])
@@ -219,6 +247,8 @@ for r in cands:
     _pa,_sa,_la = learn_adj(r['play'], r['sym'])
     total += _la
     print('LEARN_ADJ', r['sym'], r['play'], f'play={_pa:+} sym={_sa:+} total_adj={_la:+}')
+    if r['play'] == 'breakout' and total < BREAKOUT_MIN_SCORE and not reason:
+        reason.append(f'breakout quality gate: score {round(total,2)} < {BREAKOUT_MIN_SCORE}')
     # Losing-streak guard (only tightens; never relaxes existing rules)
     if STREAK >= STREAK_ON and not reason:
         if r['sym'] in COOL_SYMS:
@@ -236,13 +266,17 @@ for r in cands:
                      reason='; '.join(reason) or r['note']))
 
 rows.sort(key=lambda x: -x['score'])
-seen, takes = set(), 0
+seen, seen_usd_dirs, takes = set(), set(), 0
 for x in rows:
     if x['decision'] == 'TAKE':
+        udir = usd_direction(x['sym'], x['sig'])
         if x['sym'] in seen or takes >= 2:
             x['decision'] = 'SKIP'; x['reason'] = 'lower-ranked (dup symbol or 2-slot cap)'
+        elif udir and udir in seen_usd_dirs:
+            x['decision'] = 'SKIP'; x['reason'] = f'USD correlation guard ({udir} already taken)'
         else:
             seen.add(x['sym']); takes += 1
+            if udir: seen_usd_dirs.add(udir)
 
 print('UTC', NOW.strftime('%Y-%m-%d %H:%M'), '| NEWS_SRC', NEWS_SRC)
 print('SENTIMENT', SENT)

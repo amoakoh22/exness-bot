@@ -35,6 +35,9 @@ LOGS = BOOM_ROOT / "logs"
 LOGS.mkdir(parents=True, exist_ok=True)
 
 HARD_STOP_EQUITY = 14.0
+DAILY_LOSS_CAP = -2.00       # Hard daily realized loss stop (UTC day): no new entries until 00:00 UTC next day
+EQUITY_DD_LOCK_PCT = 0.15    # 15% drawdown from peak equity -> throttle to 1 slot + score >= 4.5 until recovery
+LOCK_MIN_SCORE = 4.5
 MAX_OPEN_SLOTS = 2
 LOTS = 0.01
 
@@ -541,18 +544,58 @@ def main() -> int:
 
         events.extend(sync_journal(args.dry_run))
 
+        open_usd_dirs = set()
+        for p in positions:
+            psym = strip_suffix(p.symbol)
+            pside = "BUY" if p.type == mt5.POSITION_TYPE_BUY else "SELL"
+            if psym.startswith("USD"):
+                open_usd_dirs.add("LONG_USD" if pside == "BUY" else "SHORT_USD")
+            elif psym.endswith("USD") or psym == "XAUUSD":
+                open_usd_dirs.add("SHORT_USD" if pside == "BUY" else "LONG_USD")
+
+        # Hard daily realized loss cap (UTC day)
+        today_str = now.strftime("%Y-%m-%d")
+        today_pnl = 0.0
+        jpath = RESEARCH / "trade_journal.jsonl"
+        if jpath.exists():
+            for _line in jpath.read_text(encoding="utf-8").splitlines():
+                if not _line.strip():
+                    continue
+                try:
+                    _rec = json.loads(_line)
+                    if str(_rec.get("ts", "")).startswith(today_str):
+                        today_pnl += float(_rec.get("pnl", 0))
+                except Exception:
+                    pass
+        today_pnl = round(today_pnl, 2)
+
+        # Trailing equity profit-lock governor (peak equity tracked in private daily_summary_state.json)
+        state_path = RESEARCH / "daily_summary_state.json"
+        dstate = load_json(state_path, {})
+        peak_eq = max(float(dstate.get("peak_equity") or 0.0), equity)
+        if not args.dry_run and peak_eq > float(dstate.get("peak_equity") or 0.0):
+            dstate["peak_equity"] = round(peak_eq, 2)
+            save_json(state_path, dstate)
+        dd_pct = (peak_eq - equity) / peak_eq if peak_eq > 0 else 0.0
+        profit_lock_active = dd_pct >= EQUITY_DD_LOCK_PCT
+        eff_max_slots = 1 if profit_lock_active else MAX_OPEN_SLOTS
+        if profit_lock_active:
+            log(f"PROFIT_LOCK_ACTIVE: dd={dd_pct*100:.1f}% >= {EQUITY_DD_LOCK_PCT*100:.0f}% (max_slots=1, min_score={LOCK_MIN_SCORE})")
+
         if args.sync_only:
             log("SYNC_ONLY mode: journal synced; skipping new entries.")
         elif equity < HARD_STOP_EQUITY:
             msg = f"HARD_STOP: Equity ${equity:.2f} < ${HARD_STOP_EQUITY:.2f}. Trading halted; no new orders."
             log(msg)
             events.append(msg)
+        elif today_pnl <= DAILY_LOSS_CAP:
+            log(f"DAILY_LOSS_CAP: today_pnl=${today_pnl:+.2f} <= ${DAILY_LOSS_CAP:.2f}; blocking new entries until 00:00 UTC.")
         else:
             gate = load_json(RESEARCH / "ENTRY_GATE.json", {"enabled": False})
             if not gate.get("enabled", False):
                 log("ENTRY_GATE disabled; skipping new entries.")
-            elif len(positions) >= MAX_OPEN_SLOTS:
-                log(f"Slots full ({len(positions)}/{MAX_OPEN_SLOTS}); skipping new entries.")
+            elif len(positions) >= eff_max_slots:
+                log(f"Slots full ({len(positions)}/{eff_max_slots}); skipping new entries.")
             else:
                 try:
                     proc = subprocess.run(
@@ -574,16 +617,30 @@ def main() -> int:
                         takes = takes_doc.get("takes", [])
                         log(f"decide.py returned {len(takes)} TAKE(s)")
                         for t in takes:
-                            if len(open_syms) >= MAX_OPEN_SLOTS:
+                            if len(open_syms) >= eff_max_slots:
                                 break
                             if t["sym"] in open_syms:
                                 log(f"SKIP {t['sym']}: already open")
+                                continue
+                            if profit_lock_active and float(t.get("score") or 0) < LOCK_MIN_SCORE:
+                                log(f"SKIP {t['sym']}: profit-lock requires score >= {LOCK_MIN_SCORE} (got {t.get('score')})")
+                                continue
+                            tsym, tside = t["sym"], t.get("sig", "")
+                            tudir = None
+                            if tsym.startswith("USD"):
+                                tudir = "LONG_USD" if tside == "BUY" else "SHORT_USD"
+                            elif tsym.endswith("USD") or tsym == "XAUUSD":
+                                tudir = "SHORT_USD" if tside == "BUY" else "LONG_USD"
+                            if tudir and tudir in open_usd_dirs:
+                                log(f"SKIP {tsym}: USD correlation guard ({tudir} already open)")
                                 continue
                             ev = execute_take(t, args.dry_run)
                             if ev:
                                 events.append(ev)
                                 if ev.startswith("OPEN ") or ev.startswith("WOULD_OPEN "):
                                     open_syms.add(t["sym"])
+                                    if tudir:
+                                        open_usd_dirs.add(tudir)
                 except subprocess.TimeoutExpired:
                     err_msg = "DECIDE_TIMEOUT: decide.py exceeded 180s"
                     log(err_msg)

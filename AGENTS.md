@@ -86,3 +86,15 @@ Never use credentials beyond what's needed; never echo secrets.
 - Don't claim work before it's done, and no gaslighting. Correct mistakes openly.
 - Use the Vault only if a vault exists on this PC and Samuel has directed it; never echo vault contents.
 - Don't nag about subscriptions or trials.
+
+## Profit-First Mandate (Permanent — 7 Dec 2026 Forensic Audit)
+
+- **Realized Net Profit (after spread, commission, and swap) is the ONLY KPI.** Never report uptime, green pipelines, or trade count as progress.
+- Taking **zero trades** on low-conviction hours/days is a winning decision.
+- **Hard Symbol Whitelist** (enforced in `decide.py`): trade only proven positive-expectancy pairs (`EURUSD`, `AUDUSD`, `EURJPY`, `GBPJPY`). Negative/flat pairs (`GBPUSD`, `NZDUSD`, `USDCAD`, `USDJPY`, `XAUUSD`) remain cut until out-of-sample evidence proves otherwise.
+- **Hard Session Gate** (enforced in `decide.py`): new entries only during **London + NY (`07:00–20:59 UTC`)**; Asia (`00:00–06:59 UTC`) and rollover (`21:00–23:59 UTC`) are blocked.
+- **Hard Playbook Gate**: `mean_revert` cut; `breakout` requires `score >= 4.0`.
+- **Hard USD Correlation Guard**: never hold two same-direction USD bets simultaneously.
+- **Hard Daily Loss Cap**: `-$2.00` realized UTC-day P&L stops all new entries until `00:00 UTC` next day.
+- **Trailing Equity Profit-Lock**: at `>= 15%` drawdown from peak equity, throttle to max `1` open slot and `score >= 4.5` until recovery. See `research/PROFIT_FIRST_AUDIT_2026_12_07.md`.
+

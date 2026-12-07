@@ -2,20 +2,22 @@
 
 This is a working list, not a live change log. Research ideas stay off the live account until they are coded, backtested, and still fit the standing risk rules (0.01 lots, ~$2 risk, fixed SL/TP, $14 hard stop). Samuel's Nov 10 order was to keep trading live and adapt from results, not to pause for a research programme.
 
-## Cutover (needs a human)
+## Cutover (completed 7 Dec 2026 — 100% cloud)
 
-- [ ] Samuel confirms when the Grok Bot / box hourly routine should stop trading account #…4937.
-- [ ] Before that, run `antigravity-migration/SETUP_PROMPT.md` on the Windows PC (install, path adaptation, read-only MT5 attach). Setup must not place trades.
-- [ ] Run `antigravity-migration/TEST_RUN_PROMPT.md` and compare MT5 positions and history to `research/trade_journal.jsonl`.
-- [ ] Enable the Africa/Accra hourly automation on the PC only after the box routine is no longer placing orders. Never double-trade the account.
-- [ ] Re-read open tickets from MT5 at cutover. The 16 Nov 2026 snapshot (EURUSD …9763, USDCAD …2092) may already be closed.
+- [x] Stopped old Grok Bot / box routine and disabled all local Windows PC Task Scheduler tasks (`Exness-Bot-Boom-247`, `Exness-Bot-MT5-Autostart`, `Exness-Bot-Watchdog`).
+- [x] Deployed 100% free GitHub Actions `windows-latest` cloud runner (`.github/workflows/boom-windows-cloud-247.yml`) with cached Exness MT5 (`C:\MT5-Exness\terminal64.exe`) and `cloud_algo.ini` enabling Algo Trading.
+- [x] Verified `--dry-run`, `--sync-only`, live `order_send`, journal/learn auto-commit, and live `boom-terminal` dashboard auto-publish.
+- [x] Wired unattended `cron-job.org` `repository_dispatch` trigger (`scheduled-boom`) and verified consecutive unattended runs.
+- [ ] Rotate `cronjob-dispatch-trigger` GitHub fine-grained PAT before **2027-03-07**.
 
 ## Execution
 
-- [ ] Replace web-terminal clicking with the MetaTrader5 Python API (`order_send` with SL/TP attached, `--fill` modify if the broker dropped levels).
-- [ ] Parameterize hardcoded `/workspace` paths to `BOOM_ROOT` / `Path(__file__).parent` in the *project copies only*.
-- [ ] Prefer initialize-without-password against the already-open terminal. Document the Exness `terminal64.exe` path on this PC.
+- [x] Replaced web-terminal clicking with the MetaTrader5 Python API (`boom_runner.py` with `order_send`, post-fill `--fill` STOPFIX modify, and `4 × 3s` history-sync retry).
+- [x] Parameterized `/workspace` paths to `BOOM_ROOT` / `Path(__file__).parent` across all active scripts.
+- [x] Added `--dry-run`, `--ignore-hours`, and `--sync-only` flags to `boom_runner.py`.
+- [x] Built optional MetaApi REST cloud adapter (`boom_cloud_runner.py` + `tests/test_cloud_runner.py`) as a manual backup.
 - [ ] Optional: use MT5 1H bars and live bid/ask for technicals so the stack is not tied to delayed yfinance (keep the 130-minute stale-bar idea if Yahoo stays in the mix).
+- [ ] Optional: pass broker close timestamp (`dout.time`) to `journal_append.py` for exact close timestamps during multi-day catch-ups.
 
 ## Risk and portfolio
 

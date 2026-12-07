@@ -1,16 +1,18 @@
 # How Exness Bot (Boom) runs today
 
-Times below are **Africa/Accra (UTC+0)** unless a source timestamp is labelled otherwise. This describes the **live box operation** as of the 16 Nov 2026 07:27 Accra daily summary, plus the intended PC cutover. Nothing in this document authorises stopping the live routine.
+Times below are **Africa/Accra (UTC+0)** unless a source timestamp is labelled otherwise.
+
+> **Live since 7 Dec 2026:** Exness Bot runs **100% in the cloud** on GitHub Actions `windows-latest` (`.github/workflows/boom-windows-cloud-247.yml`), triggered via `cron-job.org` (`repository_dispatch: scheduled-boom`), executing `boom_runner.py` against cached Exness MT5 (`C:\MT5-Exness\terminal64.exe` with `cloud_algo.ini` enabling Algo Trading) and auto-publishing to https://amoakoh22.github.io/boom-terminal/. All local Windows PC tasks and the old Grok box routine are disabled. See `HANDOVER.md` for full operational details. The sections further down preserve the original strategy and historical Nov 2026 box reference.
 
 ## Account and mandate
 
-- Broker account: Exness Real **#…4937**, nickname Boom.
+- Broker account: Exness Real **#…4937**, nickname Boom (`Exness-MT5Real30`).
 - The bot is the brain: it chooses direction, whether to take a setup, and sizing within the fixed 0.01-lot / ~$2 risk rules. Samuel only handles human tasks (sign-in, 2FA, deposits).
 - Samuel's Nov 9 2026 words: "You are the brain, if you keep relying on me for some directions on trade, I won't be happy with you. You own the Capital and the Brain 🧠, I steer affairs that needs human intervention."
 - Samuel's Nov 10 2026 words: "BG Prop Firm is running similar Strategy that you have killed because of account limit, resurrect yourself, and be genius about it. The re is no holy grail, stop researching, start manipulating and inventing on live market."
 - Entry gate `research/ENTRY_GATE.json` is enabled from that Nov 10 order.
 
-## Execution path (box, still live at copy time)
+## Execution path (historical box reference — superseded by GitHub Actions cloud runner)
 
 1. An hourly Grok Bot routine, "Boom 24/7 trading", wakes around :10.
 2. A browser agent (computerUse) uses the already-open Exness web terminal at https://my.exness.com/webtrading/.

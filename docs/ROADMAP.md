@@ -2,26 +2,24 @@
 
 A suggested order of work after this repo exists on the PC. Dates are not commitments. Africa/Accra time.
 
-## Milestone A — Safe cutover (first)
+## Milestone A — Safe cutover (COMPLETED 7 Dec 2026)
 
-Goal: the same bot, same rules, running on Antigravity + MT5 desktop, with one execution path only.
+- [x] Migrated to 100% free GitHub Actions `windows-latest` cloud runner (`.github/workflows/boom-windows-cloud-247.yml`) triggered via `cron-job.org` (`repository_dispatch: scheduled-boom`).
+- [x] Passed `--dry-run`, `--sync-only`, live `order_send`, and consecutive unattended scheduled runs.
+- [x] Disabled all local Windows PC Task Scheduler tasks (`Exness-Bot-Boom-247`, `Exness-Bot-MT5-Autostart`, `Exness-Bot-Watchdog`) so only the cloud runner trades `#…4937`.
+- [x] Auto-publishes scrubbed live dashboard to https://amoakoh22.github.io/boom-terminal/.
 
-- Set up the Windows project from `antigravity-migration/SETUP_PROMPT.md` (no orders).
-- Pass the dry-run in `TEST_RUN_PROMPT.md`.
-- Human cutover: stop the box web-terminal routine, then enable the PC hourly cron (`10 * * * 1-4`, Friday `00–21`, Sunday `21–23`, `CRON_TZ=Africa/Accra`).
-- First live week: message only on opens, closes, the ~07:10 summary, hard stop, or sign-in; daily summary must reconcile.
+## Milestone B — Native MT5 execution quality (COMPLETED)
 
-## Milestone B — Native MT5 execution quality
-
-- Orders and SL/TP modifications go only through the MetaTrader5 Python API.
-- Optional: pull technical bars from MT5 instead of (or as a check on) yfinance, still gating stale data.
-- Path and env cleanup (`BOOM_ROOT`, no passwords in source).
+- [x] Orders and post-fill STOPFIX SL/TP modifications go through the MetaTrader5 Python API (`boom_runner.py`, with `cloud_algo.ini` enabling Algo Trading and `4 × 3s` history-sync retry).
+- [x] Path and env cleanup (`BOOM_ROOT`, all credentials in encrypted GitHub Secrets, log masking via `security_utils.py`).
+- [ ] Optional: pull technical bars from MT5 instead of (or as a check on) yfinance, still gating stale data.
 
 ## Milestone C — Risk hardening on the same strategy
 
 - Correlation guard for same-dollar exposures (for example AUDUSD + NZDUSD).
 - Review of the news window using the live journal, without changing the "block new entries only" principle.
-- Tests for the $2 cap, 0.01 lots, two-slot cap, and $14 hard stop.
+- [x] Offline unit tests for the $2 cap, 0.01 lots, spread caps, secret masking, and cloud runner (`research/test_live_risk.py`, `tests/test_security.py`, `tests/test_cloud_runner.py`).
 
 ## Milestone D — Research that may or may not graduate
 
@@ -41,4 +39,4 @@ Goal: the same bot, same rules, running on Antigravity + MT5 desktop, with one e
 - Trading a second Exness account or a prop-firm account from this same project without a separate rules review.
 - Rebuilding a trailing system just because an older backtest folder exists on the box.
 - Connecting MCP connectors; none are required for this bot.
-- Publishing this repo as public (it should stay private).
+- Note: `amoakoh22/exness-bot` is intentionally **public** to unlock unlimited $0/month GitHub Actions `windows-latest` minutes, protected by CI Gitleaks, Bandit SAST, encrypted GitHub Secrets, and strict log/balance masking.

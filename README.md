@@ -20,14 +20,16 @@ It learns from every closed trade. `journal_append.py` writes the journal; `lear
 
 **Execution on the PC (target):** the already-installed **MT5 desktop** terminal, ideally via the Windows-only `MetaTrader5` Python package, so orders are placed by code rather than screen-clicking. Login should attach to the already-running, already-signed-in terminal. Never hardcode the account password.
 
-## Deployment status (Windows PC, live since 25 Nov 2026)
+## Deployment status (100% Cloud, live since 7 Dec 2026)
 
-The bot now runs on the Windows PC against MT5 desktop (account #…4937, server Exness-MT5Real30). The box/Grok Bot sections further down are kept as history.
+The bot now runs **100% in the cloud ($0/month, zero local PC dependency)** against Exness MT5 (`Exness-MT5Real30`, account `#…4937`). See `HANDOVER.md` for full operational details.
 
-- Runner: `boom_runner.py` via `run_boom.ps1` (Task Scheduler `Exness-Bot-Boom-247`, hourly at :10, FX market hours only). `--dry-run` places nothing.
-- Resilience: `watchdog.ps1` every 5 min restarts only the Exness `terminal64.exe` (matched by exact path, so other MT5 instances such as the prop-firm terminal are untouched). `Exness-Bot-MT5-Autostart` starts MT5 at logon.
-- Credentials: Windows DPAPI vault outside the repo (`vault_set.ps1` once, `vault_load.ps1` at run time). `.env.example` lists variable names only.
-- Live numbers are NOT kept in this README. Read them from MT5, `logs/boom_runner.log`, and `research/trade_journal.jsonl`.
+- **Cloud Runner**: `.github/workflows/boom-windows-cloud-247.yml` (`windows-latest`) runs `boom_runner.py` against cached Exness MT5 (`C:\MT5-Exness\terminal64.exe`, `/portable` mode with `cloud_algo.ini` enabling Algo Trading).
+- **Unattended Schedule**: Triggered reliably via `cron-job.org` (`repository_dispatch: scheduled-boom`, `Africa/Accra` UTC+0), with off-peak GitHub `schedule:` (`:13`) as secondary backup.
+- **State & Live Dashboard**: Journal (`research/trade_journal.jsonl`), `open_reasons.json`, `learn_weights.json`, and `dashboard/data/{data,runs}.json` auto-commit back to `main`; scrubbed dashboard auto-publishes to https://amoakoh22.github.io/boom-terminal/ via `BOOM_TERMINAL_TOKEN`. Daily summary balance state is persisted in GitHub's private rolling cache (never committed to public git).
+- **Credentials**: Stored only in encrypted GitHub Repository Secrets (`EXNESS_MT5_LOGIN`, `EXNESS_MT5_PASSWORD`, `BOOM_TERMINAL_TOKEN`). All logs mask account IDs, tickets, tokens, and balances via `security_utils.mask_text`.
+- **Local Windows PC**: All local Task Scheduler tasks (`Exness-Bot-Boom-247`, `Exness-Bot-MT5-Autostart`, `Exness-Bot-Watchdog`) are **Disabled** so only the cloud runner trades `#…4937`.
+- **Live numbers** are NOT hardcoded in this README. Read them from https://amoakoh22.github.io/boom-terminal/, GitHub Actions logs, and `research/trade_journal.jsonl`.
 
 ## Historical snapshot (16 Nov 2026 07:27 GMT, Grok Bot era; outdated)
 

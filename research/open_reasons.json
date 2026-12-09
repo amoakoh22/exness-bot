@@ -698,5 +698,20 @@
   "lots": 0.01,
   "score": 4.0,
   "note": "decide.py score 4.0 4H down below EMA20; risk ~$1.22"
+ },
+ "163763022": {
+  "sym": "EURUSD",
+  "side": "SELL",
+  "play": "trend_pullback",
+  "ticket": "163763022",
+  "entry_time": "2026-12-09T07:02:21Z",
+  "fill": 1.08545,
+  "orig_sl": 1.08631,
+  "orig_tp": 1.08425,
+  "post_fill_sl": 1.08631,
+  "post_fill_tp": 1.08425,
+  "lots": 0.01,
+  "score": 6.5,
+  "note": "decide.py score 6.5 4H down below EMA20; risk ~$0.86"
  }
 }

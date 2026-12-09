@@ -79,7 +79,7 @@ jobs:
 
       - name: Syntax check active Python modules
         run: |
-          python -m py_compile books_rules.py boom_cloud_runner.py boom_runner.py dashboard_build.py decide.py journal_append.py learn.py mt5_check.py place_levels.py scan.py scan_multi.py security_utils.py sig.py vpa.py research/test_live_risk.py tests/test_security.py tests/test_cloud_runner.py
+          python -m py_compile books_rules.py boom_cloud_runner.py boom_runner.py dashboard_build.py decide.py journal_append.py learn.py mt5_check.py place_levels.py renko_live.py scan.py scan_multi.py security_utils.py sig.py vpa.py research/test_live_risk.py tests/test_security.py tests/test_cloud_runner.py
 
       - name: Run offline unit tests
         run: python -m unittest research/test_live_risk.py tests/test_security.py tests/test_cloud_runner.py -v

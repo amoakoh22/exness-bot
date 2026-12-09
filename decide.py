@@ -86,6 +86,8 @@ def sent_align(sym, side):
 
 # ---------- TECHNICAL extras: 126h momentum (adapted from quantjourney FX momentum)
 def tech_score(r, mom):
+    if r['play'] == 'renko_fakeflip':
+        return float(r.get('renko_score', 3.5))
     if r['play'].startswith('vpa_'):
         # VPA playbooks: own pattern score (2.0 base, +0.5 4H-trend aligned / extreme volume); no momentum bonus
         # because most are reversal/absorption patterns that trade against the last 126h move.
@@ -117,6 +119,15 @@ try:
     print('VPA_CANDIDATES', len(_vc), [(c['sym'], c['play'], c['sig']) for c in _vc])
 except Exception as _e:
     print('VPA_ERR (vpa skipped, other playbooks unaffected):', _e)
+
+# ---------- Renko FakeFlip Trap (EURJPY 15p; 180d 3-regime validated PF 2.03; renko_live.py)
+try:
+    import renko_live as _renko
+    _rc = _renko.scan_renko_fakeflip(mk, SY, now=NOW)
+    cands += _rc
+    print('RENKO_CANDIDATES', len(_rc), [(c['sym'], c['play'], c['sig']) for c in _rc])
+except Exception as _e:
+    print('RENKO_ERR (renko skipped, other playbooks unaffected):', _e)
 
 import json as _json, os as _os
 _LW_PATH = BOOM_ROOT / 'research' / 'learn_weights.json'

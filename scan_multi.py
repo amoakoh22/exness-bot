@@ -168,10 +168,17 @@ def scan(sym, ts, pip):
     h4 = d.resample('4h').agg({'Open': 'first', 'High': 'max', 'Low': 'min', 'Close': 'last'}).dropna()
     if len(h4) < 50:
         return []
-    e50 = h4.Close.ewm(span=50, adjust=False).mean().iloc[-1]
-    e200 = h4.Close.ewm(span=200, adjust=False).mean().iloc[-1]
-    e20 = c.ewm(span=20, adjust=False).mean().iloc[-1]
-    trend = 'UP' if e50 > e200 else 'DOWN'
+    h4_e20 = h4.Close.ewm(span=20, adjust=False).mean().iloc[-1]
+    h4_e50 = h4.Close.ewm(span=50, adjust=False).mean().iloc[-1]
+    e20_s = c.ewm(span=20, adjust=False).mean()
+    e20 = float(e20_s.iloc[-1])
+    e20_slope = float(e20_s.iloc[-1] - e20_s.iloc[-4]) if len(e20_s) >= 4 else 0.0
+    if h4_e20 > h4_e50 and e20_slope > 0:
+        trend = 'UP'
+    elif h4_e20 < h4_e50 and e20_slope < 0:
+        trend = 'DOWN'
+    else:
+        trend = 'NEUTRAL'
     hi20 = float(d.High.rolling(20).max().iloc[-2])
     lo20 = float(d.Low.rolling(20).min().iloc[-2])
     atr_series = pd.concat([
@@ -182,11 +189,11 @@ def scan(sym, ts, pip):
     bts = str(d.index[-1])
     out = []
 
-    if trend == 'UP' and px >= e20 and 30 <= rsi <= 70:
-        r = mk(sym, 'trend_pullback', 'BUY', px, px - max(8*pip, atr), px + 1.5*max(8*pip, atr), rsi, atr, f'4H up above EMA20', e20=e20, bar_ts=bts)
+    if trend == 'UP' and px >= e20 and dist <= 0.65 * atr and 35 <= rsi <= 68:
+        r = mk(sym, 'trend_pullback', 'BUY', px, px - max(8*pip, atr), px + 1.5*max(8*pip, atr), rsi, atr, f'4H/1H up pullback near EMA20', e20=e20, bar_ts=bts)
         if r: out.append(r)
-    if trend == 'DOWN' and px <= e20 and 30 <= rsi <= 70:
-        r = mk(sym, 'trend_pullback', 'SELL', px, px + max(8*pip, atr), px - 1.5*max(8*pip, atr), rsi, atr, f'4H down below EMA20', e20=e20, bar_ts=bts)
+    if trend == 'DOWN' and px <= e20 and dist <= 0.65 * atr and 32 <= rsi <= 65:
+        r = mk(sym, 'trend_pullback', 'SELL', px, px + max(8*pip, atr), px - 1.5*max(8*pip, atr), rsi, atr, f'4H/1H down pullback near EMA20', e20=e20, bar_ts=bts)
         if r: out.append(r)
 
     if px > hi20 and rsi >= 52:

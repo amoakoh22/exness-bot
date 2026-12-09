@@ -183,12 +183,11 @@ def losing_streak(journal):
         else: break  # unknown / missing stops the streak count
     return n
 
-def recent_sl_symbols(journal, hours=STREAK_COOL_H):
-    """Symbols with a closed loss (typically SL) within the last `hours` hours."""
+def recent_closed_symbols(journal, hours=STREAK_COOL_H):
+    """Symbols with ANY closed trade (TP or SL) within the last `hours` hours."""
     cut = NOW - dt.timedelta(hours=hours)
     cool = set()
     for r in journal:
-        if r.get('result') != 'loss': continue
         ts = r.get('ts') or ''
         try:
             t = dt.datetime.fromisoformat(ts.replace('Z', '+00:00'))
@@ -201,7 +200,7 @@ def recent_sl_symbols(journal, hours=STREAK_COOL_H):
 
 _JOURNAL = load_journal()
 STREAK = losing_streak(_JOURNAL)
-COOL_SYMS = recent_sl_symbols(_JOURNAL)
+COOL_SYMS = recent_closed_symbols(_JOURNAL)
 print(f'STREAK {STREAK} (guard {"ON" if STREAK >= STREAK_ON else "off"}; '
       f'min_score={STREAK_MIN_SCORE} when on; cool_syms_2h={sorted(COOL_SYMS) or "-"})')
 
@@ -241,6 +240,8 @@ for r in cands:
         reason.append(f"session block ({NOW.hour:02d}Z outside London/NY 07-20Z)")
     if r['play'] in BLOCKED_PLAYS:
         reason.append(f"playbook kill-switch ({r['play']} cut)")
+    if r['sym'] in COOL_SYMS:
+        reason.append(f"post-close cooldown ({r['sym']} closed within {STREAK_COOL_H:g}h)")
     # Defense in depth: recompute from exact emitted levels, not rounded dollar display.
     # STOPFIX: risk/floor measured on the fill-referenced distance (spread already inside sl_dist).
     full_risk = risk_from_dist(r['sym'], r['px'], r['sl_dist'])

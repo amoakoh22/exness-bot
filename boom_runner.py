@@ -35,7 +35,7 @@ LOGS = BOOM_ROOT / "logs"
 LOGS.mkdir(parents=True, exist_ok=True)
 
 HARD_STOP_EQUITY = 14.0
-DAILY_LOSS_CAP = -2.00       # Hard daily realized loss stop (UTC day): no new entries until 00:00 UTC next day
+DAILY_LOSS_CAP = -1.50       # Hard daily realized loss stop (UTC day): 2 small losses halt new entries until 00:00 UTC next day
 EQUITY_DD_LOCK_PCT = 0.15    # 15% drawdown from peak equity -> throttle to 1 slot + score >= 4.5 until recovery
 LOCK_MIN_SCORE = 4.5
 MAX_OPEN_SLOTS = 2

@@ -728,5 +728,20 @@
   "lots": 0.01,
   "score": 5.0,
   "note": "decide.py score 5.0 4H down below EMA20; risk ~$0.89"
+ },
+ "164134019": {
+  "sym": "EURJPY",
+  "side": "SELL",
+  "play": "trend_pullback",
+  "ticket": "164134019",
+  "entry_time": "2026-12-09T19:12:38Z",
+  "fill": 174.842,
+  "orig_sl": 175.061,
+  "orig_tp": 174.541,
+  "post_fill_sl": 175.06,
+  "post_fill_tp": 174.54,
+  "lots": 0.01,
+  "score": 5.0,
+  "note": "decide.py score 5.0 4H down below EMA20; risk ~$1.35"
  }
 }

@@ -803,5 +803,20 @@
   "lots": 0.01,
   "score": 7.0,
   "note": "decide.py score 7.0 broke 20h low 0.65334; risk ~$0.98"
+ },
+ "164711005": {
+  "sym": "GBPJPY",
+  "side": "SELL",
+  "play": "breakout",
+  "ticket": "164711005",
+  "entry_time": "2026-12-10T16:47:42Z",
+  "fill": 209.037,
+  "orig_sl": 209.291,
+  "orig_tp": 208.629,
+  "post_fill_sl": 209.286,
+  "post_fill_tp": 208.624,
+  "lots": 0.01,
+  "score": 4.5,
+  "note": "decide.py score 4.5 broke 20h low 209.07700; risk ~$1.55"
  }
 }

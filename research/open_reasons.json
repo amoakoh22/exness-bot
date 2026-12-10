@@ -818,5 +818,20 @@
   "lots": 0.01,
   "score": 4.5,
   "note": "decide.py score 4.5 broke 20h low 209.07700; risk ~$1.55"
+ },
+ "164735078": {
+  "sym": "EURUSD",
+  "side": "SELL",
+  "play": "impulse",
+  "ticket": "164735078",
+  "entry_time": "2026-12-10T18:02:26Z",
+  "fill": 1.07904,
+  "orig_sl": 1.08022,
+  "orig_tp": 1.07725,
+  "post_fill_sl": 1.08022,
+  "post_fill_tp": 1.07725,
+  "lots": 0.01,
+  "score": 5.0,
+  "note": "decide.py score 5.0 ATR expanding down; risk ~$1.18"
  }
 }

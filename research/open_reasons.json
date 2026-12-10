@@ -788,5 +788,20 @@
   "lots": 0.01,
   "score": 5.0,
   "note": "decide.py score 5.0 ATR expanding down; risk ~$1.11"
+ },
+ "164696661": {
+  "sym": "AUDUSD",
+  "side": "SELL",
+  "play": "breakout",
+  "ticket": "164696661",
+  "entry_time": "2026-12-10T16:17:41Z",
+  "fill": 0.6531,
+  "orig_sl": 0.65408,
+  "orig_tp": 0.65149,
+  "post_fill_sl": 0.65408,
+  "post_fill_tp": 0.65149,
+  "lots": 0.01,
+  "score": 7.0,
+  "note": "decide.py score 7.0 broke 20h low 0.65334; risk ~$0.98"
  }
 }

@@ -758,5 +758,20 @@
   "lots": 0.01,
   "score": 5.0,
   "note": "decide.py score 5.0 4H/1H down pullback near EMA20; risk ~$1.11"
+ },
+ "164612230": {
+  "sym": "EURJPY",
+  "side": "SELL",
+  "play": "breakout",
+  "ticket": "164612230",
+  "entry_time": "2026-12-10T14:02:27Z",
+  "fill": 174.70000000000002,
+  "orig_sl": 174.887,
+  "orig_tp": 174.392,
+  "post_fill_sl": 174.887,
+  "post_fill_tp": 174.392,
+  "lots": 0.01,
+  "score": 4.5,
+  "note": "decide.py score 4.5 broke 20h low 174.73300; risk ~$1.16"
  }
 }

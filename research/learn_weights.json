@@ -8,10 +8,10 @@
    "score_adj": 0.0
   },
   "breakout": {
-   "n": 20,
-   "wins": 9,
-   "winrate": 0.45,
-   "avg_pnl": 0.07,
+   "n": 21,
+   "wins": 10,
+   "winrate": 0.476,
+   "avg_pnl": 0.16,
    "score_adj": 0.0
   },
   "impulse": {
@@ -87,10 +87,10 @@
    "score_adj": 0.0
   },
   "EURJPY": {
-   "n": 11,
-   "wins": 5,
-   "winrate": 0.455,
-   "avg_pnl": 0.22,
+   "n": 12,
+   "wins": 6,
+   "winrate": 0.5,
+   "avg_pnl": 0.36,
    "score_adj": 0.0
   },
   "XAUUSD": {
@@ -101,5 +101,5 @@
    "score_adj": 0.0
   }
  },
- "updated": "2026-12-10T14:32:11+00:00"
+ "updated": "2026-12-10T15:12:15+00:00"
 }

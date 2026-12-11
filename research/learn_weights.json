@@ -1,11 +1,11 @@
 {
  "play": {
   "trend_pullback": {
-   "n": 58,
-   "wins": 26,
-   "winrate": 0.448,
-   "avg_pnl": -0.02,
-   "score_adj": -1.0
+   "n": 59,
+   "wins": 27,
+   "winrate": 0.458,
+   "avg_pnl": 0.02,
+   "score_adj": 0.0
   },
   "breakout": {
    "n": 24,
@@ -87,10 +87,10 @@
    "score_adj": 0.0
   },
   "EURJPY": {
-   "n": 12,
-   "wins": 6,
-   "winrate": 0.5,
-   "avg_pnl": 0.36,
+   "n": 13,
+   "wins": 7,
+   "winrate": 0.538,
+   "avg_pnl": 0.5,
    "score_adj": 0.0
   },
   "XAUUSD": {
@@ -101,5 +101,5 @@
    "score_adj": 0.0
   }
  },
- "updated": "2026-12-11T08:47:40+00:00"
+ "updated": "2026-12-11T10:02:13+00:00"
 }

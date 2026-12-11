@@ -893,5 +893,20 @@
   "lots": 0.01,
   "score": 1.0,
   "note": "decide.py score 1.0 4H/1H up pullback near EMA20; risk ~$1.52"
+ },
+ "164991961": {
+  "sym": "GBPJPY",
+  "side": "BUY",
+  "play": "trend_pullback",
+  "ticket": "164991961",
+  "entry_time": "2026-12-11T10:02:28Z",
+  "fill": 209.091,
+  "orig_sl": 208.773,
+  "orig_tp": 209.538,
+  "post_fill_sl": 208.773,
+  "post_fill_tp": 209.538,
+  "lots": 0.01,
+  "score": 2.0,
+  "note": "decide.py score 2.0 4H/1H up pullback near EMA20; risk ~$1.97"
  }
 }

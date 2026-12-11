@@ -848,5 +848,20 @@
   "lots": 0.01,
   "score": 7.0,
   "note": "decide.py score 7.0 broke 20h low 0.65070; risk ~$0.94"
+ },
+ "164911351": {
+  "sym": "EURUSD",
+  "side": "SELL",
+  "play": "trend_pullback",
+  "ticket": "164911351",
+  "entry_time": "2026-12-11T07:12:22Z",
+  "fill": 1.0786,
+  "orig_sl": 1.07984,
+  "orig_tp": 1.07682,
+  "post_fill_sl": 1.07984,
+  "post_fill_tp": 1.07682,
+  "lots": 0.01,
+  "score": 6.5,
+  "note": "decide.py score 6.5 4H/1H down pullback near EMA20; risk ~$1.24"
  }
 }

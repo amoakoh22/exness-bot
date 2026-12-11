@@ -908,5 +908,20 @@
   "lots": 0.01,
   "score": 2.0,
   "note": "decide.py score 2.0 4H/1H up pullback near EMA20; risk ~$1.97"
+ },
+ "165016081": {
+  "sym": "EURUSD",
+  "side": "SELL",
+  "play": "vpa_upthrust",
+  "ticket": "165016081",
+  "entry_time": "2026-12-11T11:02:30Z",
+  "fill": 1.0836000000000001,
+  "orig_sl": 1.08509,
+  "orig_tp": 1.08143,
+  "post_fill_sl": 1.0851,
+  "post_fill_tp": 1.08144,
+  "lots": 0.01,
+  "score": 6.0,
+  "note": "decide.py score 6.0 VPA upthrust: vr=1.76 sr=1.33 cp=0.22 trend4h=-1; risk ~$1.50"
  }
 }

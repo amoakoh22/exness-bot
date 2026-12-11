@@ -878,5 +878,20 @@
   "lots": 0.01,
   "score": 5.5,
   "note": "decide.py score 5.5 4H/1H down pullback near EMA20; risk ~$1.13"
+ },
+ "164968512": {
+  "sym": "EURJPY",
+  "side": "BUY",
+  "play": "trend_pullback",
+  "ticket": "164968512",
+  "entry_time": "2026-12-11T09:12:18Z",
+  "fill": 174.435,
+  "orig_sl": 174.19,
+  "orig_tp": 174.779,
+  "post_fill_sl": 174.19,
+  "post_fill_tp": 174.779,
+  "lots": 0.01,
+  "score": 1.0,
+  "note": "decide.py score 1.0 4H/1H up pullback near EMA20; risk ~$1.52"
  }
 }

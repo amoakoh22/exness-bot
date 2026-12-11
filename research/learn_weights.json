@@ -34,6 +34,20 @@
    "winrate": 0.468,
    "avg_pnl": 0.16,
    "score_adj": 0.0
+  },
+  "vpa_upthrust": {
+   "n": 1,
+   "wins": 1,
+   "winrate": 1.0,
+   "avg_pnl": 2.16,
+   "score_adj": 0.0
+  },
+  "vpa": {
+   "n": 1,
+   "wins": 1,
+   "winrate": 1.0,
+   "avg_pnl": 2.16,
+   "score_adj": 0.0
   }
  },
  "sym": {
@@ -80,10 +94,10 @@
    "score_adj": 0.0
   },
   "EURUSD": {
-   "n": 34,
-   "wins": 17,
-   "winrate": 0.5,
-   "avg_pnl": 0.25,
+   "n": 35,
+   "wins": 18,
+   "winrate": 0.514,
+   "avg_pnl": 0.3,
    "score_adj": 0.0
   },
   "EURJPY": {
@@ -101,5 +115,5 @@
    "score_adj": 0.0
   }
  },
- "updated": "2026-12-11T12:32:10+00:00"
+ "updated": "2026-12-11T13:32:05+00:00"
 }

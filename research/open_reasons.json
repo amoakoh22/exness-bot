@@ -923,5 +923,20 @@
   "lots": 0.01,
   "score": 6.0,
   "note": "decide.py score 6.0 VPA upthrust: vr=1.76 sr=1.33 cp=0.22 trend4h=-1; risk ~$1.50"
+ },
+ "165048127": {
+  "sym": "EURJPY",
+  "side": "BUY",
+  "play": "trend_pullback",
+  "ticket": "165048127",
+  "entry_time": "2026-12-11T12:32:25Z",
+  "fill": 174.453,
+  "orig_sl": 174.199,
+  "orig_tp": 174.81,
+  "post_fill_sl": 174.199,
+  "post_fill_tp": 174.81,
+  "lots": 0.01,
+  "score": 1.0,
+  "note": "decide.py score 1.0 4H/1H up pullback near EMA20; risk ~$1.58"
  }
 }

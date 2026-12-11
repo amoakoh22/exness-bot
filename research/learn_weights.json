@@ -8,10 +8,10 @@
    "score_adj": 0.0
   },
   "breakout": {
-   "n": 23,
-   "wins": 12,
-   "winrate": 0.522,
-   "avg_pnl": 0.32,
+   "n": 24,
+   "wins": 13,
+   "winrate": 0.542,
+   "avg_pnl": 0.37,
    "score_adj": 0.0
   },
   "impulse": {
@@ -59,10 +59,10 @@
    "score_adj": -1.5
   },
   "AUDUSD": {
-   "n": 40,
-   "wins": 22,
-   "winrate": 0.55,
-   "avg_pnl": 0.26,
+   "n": 41,
+   "wins": 23,
+   "winrate": 0.561,
+   "avg_pnl": 0.29,
    "score_adj": 0.0
   },
   "NZDUSD": {
@@ -101,5 +101,5 @@
    "score_adj": 0.0
   }
  },
- "updated": "2026-12-10T23:02:16+00:00"
+ "updated": "2026-12-11T00:32:12+00:00"
 }

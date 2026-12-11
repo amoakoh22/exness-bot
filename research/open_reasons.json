@@ -953,5 +953,20 @@
   "lots": 0.01,
   "score": 2.5,
   "note": "decide.py score 2.5 4H/1H down pullback near EMA20; risk ~$1.57"
+ },
+ "165237968": {
+  "sym": "GBPJPY",
+  "side": "SELL",
+  "play": "trend_pullback",
+  "ticket": "165237968",
+  "entry_time": "2026-12-11T19:47:56Z",
+  "fill": 208.458,
+  "orig_sl": 208.758,
+  "orig_tp": 208.04,
+  "post_fill_sl": 208.757,
+  "post_fill_tp": 208.039,
+  "lots": 0.01,
+  "score": 4.0,
+  "note": "decide.py score 4.0 4H/1H down pullback near EMA20; risk ~$1.85"
  }
 }

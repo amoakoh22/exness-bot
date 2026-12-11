@@ -938,5 +938,20 @@
   "lots": 0.01,
   "score": 1.0,
   "note": "decide.py score 1.0 4H/1H up pullback near EMA20; risk ~$1.58"
+ },
+ "165153972": {
+  "sym": "EURUSD",
+  "side": "SELL",
+  "play": "trend_pullback",
+  "ticket": "165153972",
+  "entry_time": "2026-12-11T15:32:34Z",
+  "fill": 1.07941,
+  "orig_sl": 1.08094,
+  "orig_tp": 1.0771,
+  "post_fill_sl": 1.08098,
+  "post_fill_tp": 1.07714,
+  "lots": 0.01,
+  "score": 2.5,
+  "note": "decide.py score 2.5 4H/1H down pullback near EMA20; risk ~$1.57"
  }
 }

@@ -54,13 +54,13 @@ jobs:
 
       - name: Cache Exness MetaTrader 5 terminal
         id: mt5-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: C:\MT5-Exness
           key: mt5-${{ runner.os }}-v1
 
       - name: Restore daily summary state (private cache, never committed)
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: research/daily_summary_state.json
           key: daily-state-${{ github.run_id }}

@@ -145,6 +145,35 @@ def learn_adj(play, sym):
     pa=pe.get('score_adj',0.0); sa_=LW.get('sym',{}).get(sym,{}).get('score_adj',0.0)
     return pa, sa_, pa+0.5*sa_
 
+def quarantine_status(play, sym, now_utc):
+    """Enforce learn.py v2 Page-Hinkley drift quarantine with 72h time-decay probation."""
+    pe = LW.get('play', {}).get(play, {})
+    if play.startswith('vpa_') and pe.get('n', 0) < 3:
+        pe = LW.get('play', {}).get('vpa', {})
+    se = LW.get('sym', {}).get(sym, {})
+    probation_reasons = []
+    for label, entry in ((f'play:{play}', pe), (f'sym:{sym}', se)):
+        if not entry or not entry.get('quarantined'):
+            continue
+        q_hours = float(entry.get('quarantine_hours', 72.0))
+        last_ts = entry.get('last_ts')
+        elapsed_h = None
+        if last_ts:
+            try:
+                t_last = dt.datetime.fromisoformat(str(last_ts).replace('Z', '+00:00'))
+                if t_last.tzinfo is None:
+                    t_last = t_last.replace(tzinfo=dt.timezone.utc)
+                elapsed_h = (now_utc - t_last).total_seconds() / 3600.0
+            except Exception:
+                elapsed_h = None
+        if elapsed_h is None or elapsed_h < q_hours:
+            rem = q_hours if elapsed_h is None else max(0.0, q_hours - elapsed_h)
+            return 'BLOCK', f'bayesian quarantine ({label}, ewPF={entry.get("ew_pf")}, {rem:.0f}h left)'
+        probation_reasons.append(f'{label} ewPF={entry.get("ew_pf")}')
+    if probation_reasons:
+        return 'PROBATION', f'bayesian probation ({", ".join(probation_reasons)})'
+    return 'OK', ''
+
 # ---------- LOSING-STREAK GUARD (journal-based)
 # When consecutive closed losses >= STREAK_ON from most-recent trade backward:
 #   TAKE only if score >= STREAK_MIN_SCORE AND sent_align > 0 (agrees with SENT bias),
@@ -261,6 +290,14 @@ for r in cands:
     _pa,_sa,_la = learn_adj(r['play'], r['sym'])
     total += _la
     print('LEARN_ADJ', r['sym'], r['play'], f'play={_pa:+} sym={_sa:+} total_adj={_la:+}')
+    _qstate, _qmsg = quarantine_status(r['play'], r['sym'], NOW)
+    if _qstate == 'BLOCK' and not reason:
+        reason.append(_qmsg)
+    elif _qstate == 'PROBATION' and not reason:
+        if sa <= 0 or total < 4.5:
+            reason.append(f'{_qmsg}: need score>=4.5 & sent_align>0 (got score={round(total,2)}, sa={sa})')
+    if total < 3.5 and not reason:
+        reason.append(f'min score floor: score {round(total,2)} < 3.5')
     if r['play'] == 'breakout' and total < BREAKOUT_MIN_SCORE and not reason:
         reason.append(f'breakout quality gate: score {round(total,2)} < {BREAKOUT_MIN_SCORE}')
     # Losing-streak guard (only tightens; never relaxes existing rules)

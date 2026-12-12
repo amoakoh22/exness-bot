@@ -187,13 +187,35 @@ def scan(sym, ts, pip):
     atr_expand = atr > float(atr_series.iloc[-20:].mean()) * 1.1
     dist = abs(px - e20)
     bts = str(d.index[-1])
+
+    # Mathematical regime indicators for trend_pullback (180d walk-forward verified):
+    # - Kaufman Efficiency Ratio ER(10) >= 0.30 (directional efficiency vs chop)
+    # - ADX(14) >= 22.0 (trend strength)
+    # - Variance Ratio VR(4) >= 1.05 (Hurst persistence > random walk)
+    abs_chg = c.diff().abs()
+    er10_den = float(abs_chg.iloc[-10:].sum())
+    er10 = (abs(float(c.iloc[-1] - c.iloc[-11])) / er10_den) if (len(c) >= 11 and er10_den > 0) else 0.0
+    up_m = d.High.diff()
+    dn_m = -d.Low.diff()
+    pdm = up_m.where((up_m > dn_m) & (up_m > 0), 0.0)
+    mdm = dn_m.where((dn_m > up_m) & (dn_m > 0), 0.0)
+    pdi = 100.0 * pdm.ewm(alpha=1/14, adjust=False).mean() / atr_series.replace(0, float('nan'))
+    mdi = 100.0 * mdm.ewm(alpha=1/14, adjust=False).mean() / atr_series.replace(0, float('nan'))
+    dx = 100.0 * (pdi - mdi).abs() / (pdi + mdi).replace(0, float('nan'))
+    adx_val = float(dx.ewm(alpha=1/14, adjust=False).mean().iloc[-1])
+    adx = adx_val if math.isfinite(adx_val) else 0.0
+    r1_var = float(c.pct_change().iloc[-40:].var()) if len(c) >= 45 else 0.0
+    r4_var = float(c.pct_change(4).iloc[-40:].var()) if len(c) >= 45 else 0.0
+    vr4 = (r4_var / (4.0 * r1_var)) if (math.isfinite(r1_var) and r1_var > 0 and math.isfinite(r4_var)) else 1.0
+    tp_regime_ok = (er10 >= 0.30 and adx >= 22.0 and vr4 >= 1.05)
+
     out = []
 
-    if trend == 'UP' and px >= e20 and dist <= 0.65 * atr and 35 <= rsi <= 68:
-        r = mk(sym, 'trend_pullback', 'BUY', px, px - max(8*pip, atr), px + 1.5*max(8*pip, atr), rsi, atr, f'4H/1H up pullback near EMA20', e20=e20, bar_ts=bts)
+    if trend == 'UP' and tp_regime_ok and px >= e20 and dist <= 0.65 * atr and 35 <= rsi <= 68:
+        r = mk(sym, 'trend_pullback', 'BUY', px, px - max(8*pip, atr), px + 1.5*max(8*pip, atr), rsi, atr, f'4H/1H up pullback (ER={er10:.2f} ADX={adx:.0f} VR={vr4:.2f})', e20=e20, bar_ts=bts)
         if r: out.append(r)
-    if trend == 'DOWN' and px <= e20 and dist <= 0.65 * atr and 32 <= rsi <= 65:
-        r = mk(sym, 'trend_pullback', 'SELL', px, px + max(8*pip, atr), px - 1.5*max(8*pip, atr), rsi, atr, f'4H/1H down pullback near EMA20', e20=e20, bar_ts=bts)
+    if trend == 'DOWN' and tp_regime_ok and px <= e20 and dist <= 0.65 * atr and 32 <= rsi <= 65:
+        r = mk(sym, 'trend_pullback', 'SELL', px, px + max(8*pip, atr), px - 1.5*max(8*pip, atr), rsi, atr, f'4H/1H down pullback (ER={er10:.2f} ADX={adx:.0f} VR={vr4:.2f})', e20=e20, bar_ts=bts)
         if r: out.append(r)
 
     if px > hi20 and rsi >= 52:

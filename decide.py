@@ -286,7 +286,8 @@ for r in cands:
     if not math.isfinite(full_risk) or full_risk > MAX_RISK + 1e-9: reason.append('spread-inclusive risk>$2')
     if not fok: reason.append('high-impact news ' + fev)
     if sa <= -2 or (sa == -1 and ts_ < 3): reason.append('sentiment conflict')
-    total = ts_ + sa * 1.5
+    raw_score = ts_ + sa * 1.5
+    total = raw_score
     _pa,_sa,_la = learn_adj(r['play'], r['sym'])
     total += _la
     print('LEARN_ADJ', r['sym'], r['play'], f'play={_pa:+} sym={_sa:+} total_adj={_la:+}')
@@ -294,12 +295,12 @@ for r in cands:
     if _qstate == 'BLOCK' and not reason:
         reason.append(_qmsg)
     elif _qstate == 'PROBATION' and not reason:
-        if sa <= 0 or total < 4.5:
-            reason.append(f'{_qmsg}: need score>=4.5 & sent_align>0 (got score={round(total,2)}, sa={sa})')
-    if total < 3.5 and not reason:
+        if sa <= 0 or raw_score < 4.0:
+            reason.append(f'{_qmsg}: need raw_score>=4.0 & sent_align>0 (got raw={round(raw_score,2)}, sa={sa})')
+    elif total < 3.5 and not reason:
         reason.append(f'min score floor: score {round(total,2)} < 3.5')
-    if r['play'] == 'breakout' and total < BREAKOUT_MIN_SCORE and not reason:
-        reason.append(f'breakout quality gate: score {round(total,2)} < {BREAKOUT_MIN_SCORE}')
+    if r['play'] == 'breakout' and (total < BREAKOUT_MIN_SCORE or sa <= 0) and not reason:
+        reason.append(f'breakout quality gate: need score>={BREAKOUT_MIN_SCORE} & sent_align>0 (got score={round(total,2)}, sa={sa})')
     # Losing-streak guard (only tightens; never relaxes existing rules)
     if STREAK >= STREAK_ON and not reason:
         if r['sym'] in COOL_SYMS:

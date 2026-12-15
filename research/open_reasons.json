@@ -968,5 +968,20 @@
   "lots": 0.01,
   "score": 4.0,
   "note": "decide.py score 4.0 4H/1H down pullback near EMA20; risk ~$1.85"
+ },
+ "166394444": {
+  "sym": "EURUSD",
+  "side": "SELL",
+  "play": "impulse",
+  "ticket": "166394444",
+  "entry_time": "2026-12-15T15:32:29Z",
+  "fill": 1.07475,
+  "orig_sl": 1.07564,
+  "orig_tp": 1.0735,
+  "post_fill_sl": 1.07561,
+  "post_fill_tp": 1.07347,
+  "lots": 0.01,
+  "score": 6.5,
+  "note": "decide.py score 6.5 ATR expanding down; risk ~$0.86"
  }
 }

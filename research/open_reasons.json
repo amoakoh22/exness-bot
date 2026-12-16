@@ -983,5 +983,20 @@
   "lots": 0.01,
   "score": 6.5,
   "note": "decide.py score 6.5 ATR expanding down; risk ~$0.86"
+ },
+ "166628393": {
+  "sym": "GBPJPY",
+  "side": "SELL",
+  "play": "breakout",
+  "ticket": "166628393",
+  "entry_time": "2026-12-16T07:32:26Z",
+  "fill": 207.241,
+  "orig_sl": 207.449,
+  "orig_tp": 206.902,
+  "post_fill_sl": 207.449,
+  "post_fill_tp": 206.902,
+  "lots": 0.01,
+  "score": 6.0,
+  "note": "decide.py score 6.0 broke 20h low 207.37300; risk ~$1.28"
  }
 }

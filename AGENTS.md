@@ -87,14 +87,15 @@ Never use credentials beyond what's needed; never echo secrets.
 - Use the Vault only if a vault exists on this PC and Samuel has directed it; never echo vault contents.
 - Don't nag about subscriptions or trials.
 
-## Profit-First Mandate (Permanent — 7 Dec 2026 Forensic Audit)
+## Profit-First Mandate (Permanent — 7 Dec 2026 Audit, Quant-Upgraded 12–15 Dec 2026)
 
 - **Realized Net Profit (after spread, commission, and swap) is the ONLY KPI.** Never report uptime, green pipelines, or trade count as progress.
 - Taking **zero trades** on low-conviction hours/days is a winning decision.
 - **Hard Symbol Whitelist** (enforced in `decide.py`): trade only proven positive-expectancy pairs (`EURUSD`, `AUDUSD`, `EURJPY`, `GBPJPY`). Negative/flat pairs (`GBPUSD`, `NZDUSD`, `USDCAD`, `USDJPY`, `XAUUSD`) remain cut until out-of-sample evidence proves otherwise.
 - **Hard Session Gate** (enforced in `decide.py`): new entries only during **London + NY (`07:00–20:59 UTC`)**; Asia (`00:00–06:59 UTC`) and rollover (`21:00–23:59 UTC`) are blocked.
-- **Hard Playbook Gate**: `mean_revert` cut; `breakout` requires `score >= 4.0`.
-- **Hard USD Correlation Guard**: never hold two same-direction USD bets simultaneously.
-- **Hard Daily Loss Cap**: `-$2.00` realized UTC-day P&L stops all new entries until `00:00 UTC` next day.
-- **Trailing Equity Profit-Lock**: at `>= 15%` drawdown from peak equity, throttle to max `1` open slot and `score >= 4.5` until recovery. See `research/PROFIT_FIRST_AUDIT_2026_12_07.md`.
+- **Hard Playbook & Score Gates** (`decide.py` + `scan_multi.py`): `mean_revert` cut; global `MIN_TAKE_SCORE = 3.5`; `breakout` requires `score >= 4.0` **AND** `sent_align > 0`; `trend_pullback` requires `4H EMA20/50` + `1H EMA20` slope + `Kaufman ER(10) >= 0.30` & `ADX(14) >= 22` & `VR(4) >= 1.05`; `renko_fakeflip` (`EURJPY` 15p, `2.5R`) live via `renko_live.py`.
+- **Online Bayesian Learning & Drift Quarantine** (`learn.py` v2 + `decide.py`): Exponentially-Weighted Moving Expectancy (`half_life=10`), Beta(2,2) posterior, PF-based scoring, and Page-Hinkley CUSUM drift detector (`ph_lambda=4.0`) that auto-quarantines decaying playbooks/symbols for `72h` followed by probation (`raw_score >= 4.0` & `sent_align > 0`).
+- **Hard USD + JPY Correlation Guard**: never hold two overlapping same-direction `USD` or `JPY` exposures simultaneously (`ccy_exposures` in `decide.py` + `boom_runner.py`), plus universal `2h` post-close symbol cooldown.
+- **Hard Daily Loss Cap**: `-$1.50` realized UTC-day P&L stops all new entries until `00:00 UTC` next day.
+- **Trailing Equity Profit-Lock**: at `>= 15%` drawdown from peak equity, throttle to max `1` open slot and `score >= 4.5` until recovery. See `HANDOVER.md` and `research/PROFIT_FIRST_AUDIT_2026_12_07.md`.
 

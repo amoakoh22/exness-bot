@@ -21,16 +21,17 @@ This is a working list, not a live change log. Research ideas stay off the live 
 
 ## Risk and portfolio
 
-- [ ] **Correlation guard:** AUDUSD and NZDUSD sells have been allowed together as two slots, which is a correlated bet on a strong dollar (~$2 combined risk). Decide and implement a rule (for example: block a second same-direction USD-risk pair when the first is open, or haircut combined risk). Do not add this live until the rule is explicit.
-- [ ] News-block tuning: the ±30-minute high-impact window is a starting point. Study misses (for example an EURUSD stop around a PPI release when the trade was opened earlier — the block correctly does not touch open trades) vs skipped good entries. Any change stays "new entries only".
-- [ ] Confirm live broker spread is what `place_levels.py` sees, and that `scan_multi.py`'s 2-pip / $0.30 *allowance* is only an estimate.
+- [x] **Correlation guard (Dec 7–9):** Generalized `ccy_exposures` guard in `decide.py` + `boom_runner.py` blocks overlapping same-direction `USD` or `JPY` exposures across the 2 open slots.
+- [x] **Profit-First Hard Guardrails (Dec 7–15):** Hard 4-pair whitelist (`EURUSD`, `AUDUSD`, `EURJPY`, `GBPJPY`), London/NY `07–20Z` session gate, `mean_revert` cut, universal `2h` post-close symbol cooldown, `-$1.50` UTC daily loss cap, and `15%` equity DD profit-lock (`1` slot + `score >= 4.5`).
+- [ ] News-block tuning: the ±30-minute high-impact window is a starting point. Any change stays "new entries only".
 
-## Research (not live until evidence)
+## Research (verified vs rejected — see `HANDOVER.md`)
 
-- [ ] Trailing stop and breakeven research is **pending backtests**. Live rule remains fixed SL/TP only; never move stops. Older trailing files on the box were not promoted.
-- [ ] Playbook weight tuning: `learn.py` steps are coarse (thresholds at 3 and 5 trades). Ideas: decay older trades, cap symbol penalties so one pair is not frozen, or require a minimum sample before a large negative adjustment. Keep changes small and journaled.
-- [ ] VPA integration: many Samuel/book patterns are coded but disabled or weak-tier after the 2018–26 backtests (`research/vpa/`, `research/books/`). Use live `learn.py` once a pattern has 3+ trades; do not blindly re-enable parked patterns.
-- [ ] Impulse and mean reversion still have tiny live samples (4 and 1 trades at copy time). Do not declare them proven.
+- [x] **Bayesian `learn.py` v2 (Dec 12–15):** Upgraded to Exponentially-Weighted Moving Expectancy (`half_life=10`), Beta(2,2) posterior, PF-based scoring, Page-Hinkley CUSUM drift quarantine (`72h` → probation), and global `MIN_TAKE_SCORE = 3.5` + `breakout sent_align > 0` in `decide.py`.
+- [x] **Regime math on `trend_pullback` (Dec 12):** Added `4H EMA20/50` + `1H EMA20` slope + `Kaufman ER(10) >= 0.30` & `ADX(14) >= 22` & `VR(4) >= 1.05` in `scan_multi.py` (180d walk-forward verified).
+- [x] **Renko FakeFlip (`EURJPY` 15p, Dec 9):** Deployed `renko_live.py` (`PF 2.03`, 3/3 regimes over 180d). `GBPJPY` Renko and `XAUUSD` Renko rejected.
+- [x] **Rejected OOS (Dec 12):** Walk-Forward L2-Logistic Meta-Labeler (`PF 0.56–0.86`) and 1H 20-bar Liquidity Sweep (`PF 0.91–0.96`) failed 180d walk-forward and were not shipped.
+- [ ] Trailing stop and breakeven research remains **pending backtests**. Live rule remains fixed SL/TP only; never move stops.
 
 ## Account growth
 

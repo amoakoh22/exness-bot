@@ -15,18 +15,18 @@ A suggested order of work after this repo exists on the PC. Dates are not commit
 - [x] Path and env cleanup (`BOOM_ROOT`, all credentials in encrypted GitHub Secrets, log masking via `security_utils.py`).
 - [ ] Optional: pull technical bars from MT5 instead of (or as a check on) yfinance, still gating stale data.
 
-## Milestone C — Risk hardening on the same strategy
+## Milestone C — Risk hardening & Profit-First architecture (COMPLETED Dec 7–15 2026)
 
-- Correlation guard for same-dollar exposures (for example AUDUSD + NZDUSD).
-- Review of the news window using the live journal, without changing the "block new entries only" principle.
-- [x] Offline unit tests for the $2 cap, 0.01 lots, spread caps, secret masking, and cloud runner (`research/test_live_risk.py`, `tests/test_security.py`, `tests/test_cloud_runner.py`).
+- [x] Generalized `USD + JPY` currency-direction correlation guard (`decide.py` + `boom_runner.py`), universal `2h` post-close cooldown, `-$1.50` UTC daily loss cap, and `15%` trailing equity DD profit-lock.
+- [x] Hard 4-pair whitelist (`EURUSD`, `AUDUSD`, `EURJPY`, `GBPJPY`) and London/NY `07:00–20:59 UTC` session gate.
+- [x] 36 offline unit tests (`research/test_live_risk.py`, `tests/test_security.py`, `tests/test_cloud_runner.py`, `tests/test_bayesian_learn.py`) + Bandit SAST + Gitleaks CI.
 
-## Milestone D — Research that may or may not graduate
+## Milestone D — Quantitative edge & online learning (IN PROGRESS)
 
-- Trailing / breakeven: backtest first; **default remains fixed SL/TP**. Promote only with clear evidence and Samuel's awareness that this would change a standing rule.
-- `learn.py` refinements and playbook weight tuning from the growing journal.
-- VPA / book-pattern re-enablement only where live or out-of-sample evidence supports it.
-- Impulse and mean-reversion sample growth; no premature conclusions.
+- [x] Upgraded `learn.py` to v2 (Bayesian EWME + Page-Hinkley CUSUM drift quarantine + 72h probation) + global `MIN_TAKE_SCORE = 3.5` + `breakout sent_align > 0`.
+- [x] Deployed `EURJPY` 15p `renko_fakeflip` (`renko_live.py`, 180d PF `2.03`, 3/3 regimes) and `ER10/ADX/VR4` regime gate on `trend_pullback`.
+- [ ] Monitor live `renko_fakeflip` and `trend_pullback` probation performance; evaluate `impulse` under `learn.py` v2.
+- [ ] Trailing / breakeven: backtest first; **default remains fixed SL/TP**. Promote only with clear OOS evidence.
 
 ## Milestone E — Account growth (human-paced)
 

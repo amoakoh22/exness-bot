@@ -1,38 +1,90 @@
-# Exness Bot (Boom) — Cloud Operations Handover
+# Exness Bot (Boom) — Full Technical & Quant Handover
 
-**Last updated:** 2026-12-07 04:15 UTC (Africa/Accra, UTC+0)
+**Last updated:** 2026-12-16 22:47 UTC (Africa/Accra, UTC+0)
 **Status:** Live, autonomous, 100% cloud-hosted (**$0/month**, zero local PC dependency)
 **Repositories:**
-- Bot & decision engine: `amoakoh22/exness-bot` (`main`)
-- Live public dashboard: `amoakoh22/boom-terminal` → https://amoakoh22.github.io/boom-terminal/
+- Bot, decision engine & research: `amoakoh22/exness-bot` (`main`)
+- Live public KPI terminal: `amoakoh22/boom-terminal` → https://amoakoh22.github.io/boom-terminal/
+- Companion prop-firm bot: `amoakoh22/bg-prop-firm-guru` → https://amoakoh22.github.io/bg-terminal/
+
+> **If this VM dies tomorrow:** Clone `amoakoh22/exness-bot` (`main`), read `AGENTS.md` + this `HANDOVER.md`, and run `.agents/environment.json` setup. All live state (`research/trade_journal.jsonl`, `research/open_reasons.json`, `research/learn_weights.json`, `dashboard/data/data.json`, `dashboard/data/runs.json`) is committed directly on `main` after every cloud run.
 
 ---
 
-## 1. Current Architecture (Live since 7 Dec 2026)
+## 1. Live Ledger Snapshot (as of 2026-12-16 22:32 UTC)
 
-1. **Scheduler (`cron-job.org`, free tier, no credit card)**:
-   - Fires HTTP `POST https://api.github.com/repos/amoakoh22/exness-bot/dispatches` with body `{"event_type":"scheduled-boom"}` in `Africa/Accra` (UTC+0).
-   - *Why external trigger?* GitHub Actions' built-in `schedule:` cron silently delayed/dropped hourly slots; `repository_dispatch` executes within ~3 seconds every time. Off-peak `schedule:` (`13 * * * 1-4`, `13 0-21 * * 5`, `13 21-23 * * 0`) remains in the workflow as a secondary backup.
-2. **Cloud Runner (`.github/workflows/boom-windows-cloud-247.yml` on `windows-latest`)**:
-   - `amoakoh22/exness-bot` is public → unlimited free GitHub Actions minutes ($0/month).
-   - Restores Exness MetaTrader 5 (`C:\MT5-Exness\terminal64.exe`, installed silently from MetaQuotes CDN `exness5setup.exe`) from `actions/cache@v4` (`mt5-Windows-v1`).
-   - Restores gitignored `research/daily_summary_state.json` from private rolling `actions/cache@v4` (`daily-state-*`, never committed to git).
-   - Writes temporary ASCII `C:\MT5-Exness\config\cloud_algo.ini` with `[Experts] Enabled=1`, `AllowLiveTrading=1`, `Account=0`, `Profile=0` and pre-starts `terminal64.exe /portable /config:cloud_algo.ini` so `mt5.order_send()` never hits `retcode=10027 (AutoTrading disabled by client)`.
-   - Runs `python boom_runner.py` with `EXNESS_MT5_TERMINAL_PATH=C:\MT5-Exness\terminal64.exe`, `EXNESS_MT5_PORTABLE=1`, `EXNESS_MT5_SERVER=Exness-MT5Real30`.
-   - Stops `terminal64.exe` and deletes `cloud_algo.ini` on exit.
-3. **State & Dashboard Sync**:
-   - Commits updated `research/trade_journal.jsonl`, `research/open_reasons.json`, `research/learn_weights.json`, `dashboard/data/data.json`, and `dashboard/data/runs.json` back to `amoakoh22/exness-bot` `main` (`[skip ci]`, rebase-safe push).
-   - Mirrors scrubbed `dashboard/` + `.nojekyll` to `amoakoh22/boom-terminal` `main` via `BOOM_TERMINAL_TOKEN` so https://amoakoh22.github.io/boom-terminal/ stays live.
-4. **Local Windows PC Cutover (Completed 6 Dec 2026)**:
-   - All local Task Scheduler jobs are **Disabled**: `Exness-Bot-Boom-247`, `Exness-Bot-MT5-Autostart`, `Exness-Bot-Watchdog`. Only the cloud runner trades `#…4937`.
+- **Account:** Exness Real `#…4937` ("Boom", server `Exness-MT5Real30`, hard stop equity `$14.00`, `0.01` lots fixed).
+- **Lifetime Realized Net P&L (`162` trades):** **+$21.84** (`77W / 85L`, `47.5% WR`, **PF `1.23`**, expectancy **+$0.135/trade**, avg win `+$1.51`, avg loss `-$1.11`, max DD `$14.28`).
+- **Peak Cumulative P&L:** **+$25.11** (Nov 23, 2026, trade #115).
+- **7-Day Realized P&L:** **+$8.79** (today Dec 16: **+$3.68**, `3W / 1L`).
+- **Estimated Balance / Equity:** **~$41.89** / **~$41.95** (`~$20.05` starting baseline + `+$21.84` realized; exact MT5 balance is redacted in public logs/JSON via `mask_balance=True`).
+- **Open Position (`1/2` slots):** `EURUSD SELL` (`breakout`, `0.01` lots) opened `16:31 UTC` at `1.06742`, floating `+$0.06`, fixed SL `1.06837` / TP `1.06583`.
 
 ---
 
-## 2. Secrets & Token Rotation (Names Only — Never Commit Values)
+## 2. Where Our Verified Edge IS (Live + 180-Day Walk-Forward)
+
+Every active filter below was validated on **our own live journal** and/or **180-day (733,770 1-minute Dukascopy bars) 3-regime walk-forward simulation** (`research/quant_counterfactual_sim.py`, `research/renko_180d_stress.py`):
+
+| Component | File(s) | Live / OOS Proof | Status |
+|---|---|---|---|
+| **Sentiment-Aligned `breakout`** (`score >= 4.0` AND `sent_align > 0`) | `scan_multi.py`, `decide.py` | **#1 live edge:** `27` lifetime trades, `59.3% WR`, `+$0.52` avg, **`ew_pf 3.84`**, **`7W / 0L` (+$12.69)** since Dec 10. | **ACTIVE (`adj +1.0`)** |
+| **Bayesian EWME + Page-Hinkley Drift Quarantine** (`half_life=10`, `Beta(2,2)`, `ph_lambda=4.0`, 72h quarantine → probation) | `learn.py` v2, `decide.py` | Causal replay on our 156 live trades: **PF `1.23 → 2.02`**, **MaxDD `$14.28 → $6.50`**, **Exp `+$0.134 → +$0.455`** (`52` trades, `+$23.66`). On 180d 1M stream: turned `-$61.95` (`DD $103`) into `+$9.84` (`PF 1.41`, `DD $7.11`). Live proof: auto-quarantined `trend_pullback` (`ew_pf 0.62`, `ph_drop 12.98`) & auto-penalized `impulse` (`-1.5`) after Dec 16 loss. | **ACTIVE** |
+| **Global Score Floor (`MIN_TAKE_SCORE = 3.5`) + Probation Pre-Penalty Check** | `decide.py` | Blocks low-conviction `score = 1.0/2.0/2.5` trades and gives `learn.py` penalties real blocking power. Probation after 72h checks pre-penalty `raw_score >= 4.0 & sa > 0` to prevent double-penalty deadlock. | **ACTIVE** |
+| **Regime-Gated `trend_pullback`** (`4H EMA20/50` + `1H EMA20` slope + `Kaufman ER(10) >= 0.30` + `ADX(14) >= 22` + `VR(4) >= 1.05`) | `scan_multi.py` | 180d 3-regime walk-forward swung `trend_pullback` from `PF 0.87 / -$95.13` (`951` trades) to **`PF 1.22 / +$4.13` (`27` trades, `DD $5.45`, 2/3 regimes positive)**. Currently in Bayesian quarantine until `2026-12-17 07:12 UTC`, then probation. | **QUARANTINED → PROBATION** |
+| **`EURJPY` 15p `renko_fakeflip`** (`22.5p` base SL, `2.5R` TP, `35m` max age, `tech = 3.5`) | `renko_live.py`, `decide.py` | 180d 3-regime stress test: `47` trades, `51.1% WR`, **`PF 2.03`**, **+$37.42**, `DD $7.76`, **3/3 regimes positive** (`Jun–Jul +$5.1`, `Aug–Sep +$13.7`, `Oct–Dec +$18.6`). Deployed Dec 9; awaiting first live trigger (~1.3/week). | **ACTIVE** |
+| **VPA (Anna Coulling) Layer** | `vpa.py`, `books_rules.py`, `decide.py` | `1W / 0L` (+$2.16 on `vpa_upthrust`); pooled `vpa` family weighting until 3 own trades. | **ACTIVE** |
+| **Hard Profit-First Guardrails** | `decide.py`, `boom_runner.py` | Whitelist (`EURUSD`, `AUDUSD`, `EURJPY`, `GBPJPY`), London+NY `07:00–20:59 UTC` only, `USD + JPY` currency-direction correlation guard, universal `2h` post-close symbol cooldown, `-$1.50` UTC daily loss cap, `15%` equity DD profit-lock (`1` slot + `score >= 4.5`). | **ACTIVE** |
+
+### Current Live `learn_weights.json` (v2, as of 2026-12-16 20:12 UTC)
+- **Playbooks:** `breakout` (`n=27, WR 59.3%, ewPF 3.84, adj +1.0`), `vpa_upthrust` (`n=1, WR 100%, adj 0.0`), `impulse` (`n=8, WR 37.5%, ewPF 0.82, adj -1.5`), `trend_pullback` (`n=63, WR 44.4%, ewPF 0.62, ph_drop 12.98, QUARANTINED, adj -1.5`), `mean_revert` (`CUT`).
+- **Whitelist Symbols:** `EURJPY` (`ewPF 1.59, adj +1.0`), `AUDUSD` (`ewPF 1.42, adj +0.5`), `EURUSD` (`ewPF 1.38, adj +0.5`), `GBPJPY` (`ewPF 1.00, adj 0.0`).
+
+---
+
+## 3. What Does NOT Work / Was Tested & Rejected (Do NOT Re-Try Blindly)
+
+Future agents must **not** waste time re-introducing these proven losers:
+
+1. **Cut Symbols (`GBPUSD`, `NZDUSD`, `USDCAD`, `USDJPY`, `XAUUSD`):** Caused `49.4%` of gross losses (`-$10.06` net) in the Dec 7 forensic audit (`research/PROFIT_FIRST_AUDIT_2026_12_07.md`).
+2. **`XAUUSD` (Gold) under `$2.00` Risk Cap:** Failed **every** Renko brick size (`$0.50–$5.00`, OOS PF `0.40–0.84`) in `research/renko_breakthrough_backtest.py` because a `$1.65` stop sits inside Gold's `$2–$4` 1-minute noise floor. Keep cut until account equity supports `$6–$10` stops.
+3. **Asia (`00–06Z`) & Rollover (`21–23Z`) Entries:** Lost `-$4.12` (`40% WR`, `29.6%` of gross losses) in live history.
+4. **`mean_revert` Playbook:** Hard-cut (`0% WR`, `-$1.29`).
+5. **Unfiltered 1H `breakout` (without `sent_align > 0`):** Lost `-$144.57` (`PF 0.76`, `0/3` regimes) over 180d. Macro sentiment alignment is mandatory.
+6. **Unfiltered `trend_pullback` & Old `4H EMA50 vs EMA200` Lag:** `EMA200` (45-day lag) kept the bot stuck `SELL` through a 3-day rally (6 straight losses Dec 7–9); raw `trend_pullback` lost `-$95.13` (`PF 0.87`) over 180d.
+7. **`GBPJPY` Renko:** Failed 180d 3-regime test (`PF 0.90–1.06`, negative Jun–Sep).
+8. **Walk-Forward L2-Logistic Meta-Labeler (López de Prado):** Failed OOS (`PF 0.56–0.86`, `-$2` to `-$25`) across probability thresholds `0.45 / 0.48 / 0.52`.
+9. **1H 20-Bar Liquidity Sweep (False Breakout Fade):** Failed 180d across all 4 pairs (`PF 0.91–0.96`, `-$17` to `-$34`).
+10. **Static `learn.py` without `MIN_TAKE_SCORE`:** Toothless — only reordered >2 concurrent candidates and never blocked `score = 1.0/2.0` trades.
+11. **Exness Web Terminal Browser Automation:** Blocked by Cloudflare Turnstile; native MT5 Python API on `windows-latest` is permanent.
+12. **GitHub Actions built-in `schedule:` alone:** Silently delays/drops runs; external `cron-job.org` `repository_dispatch` is primary.
+
+---
+
+## 4. Cloud Architecture ($0/month, Zero Local PC Dependency)
+
+1. **Scheduler (`cron-job.org`, free tier):**
+   - Fires `POST https://api.github.com/repos/amoakoh22/exness-bot/dispatches` with `{"event_type":"scheduled-boom"}` (`Africa/Accra` UTC+0).
+   - Off-peak GitHub `schedule:` (`13 * * * 1-4`, `13 0-21 * * 5`, `13 21-23 * * 0`) kept as secondary backup.
+2. **Cloud Runner (`.github/workflows/boom-windows-cloud-247.yml` on `windows-latest`):**
+   - Public repo → unlimited free GitHub Actions minutes.
+   - Restores Exness MT5 (`C:\MT5-Exness\terminal64.exe`, official CDN `exness5setup.exe`) from `actions/cache@v4` (`mt5-Windows-v1`).
+   - Restores gitignored `research/daily_summary_state.json` from private rolling `actions/cache@v4` (`daily-state-*`, tracks `peak_equity` & daily summary baseline).
+   - Writes temporary ASCII `C:\MT5-Exness\config\cloud_algo.ini` (`[Experts] Enabled=1`, `AllowLiveTrading=1`, `Account=0`, `Profile=0`), starts `terminal64.exe /portable /config:cloud_algo.ini` (prevents `retcode=10027`), runs `python boom_runner.py`, then deletes `cloud_algo.ini` and kills `terminal64.exe`.
+   - `sync_journal()` uses a `4 × 3s` `mt5.history_deals_get()` retry + `+1 day` server-TZ buffer.
+3. **State & Dashboard Auto-Sync:**
+   - Commits `research/trade_journal.jsonl`, `research/open_reasons.json`, `research/learn_weights.json`, `dashboard/data/data.json`, and `dashboard/data/runs.json` back to `main` (`[skip ci]`, rebase-safe).
+   - Mirrors scrubbed `dashboard/` + `.nojekyll` to `amoakoh22/boom-terminal` `main` via `BOOM_TERMINAL_TOKEN`.
+4. **Local Windows PC Cutover (Completed 6 Dec 2026):**
+   - Local Task Scheduler tasks (`Exness-Bot-Boom-247`, `Exness-Bot-MT5-Autostart`, `Exness-Bot-Watchdog`) are **Disabled**.
+
+---
+
+## 5. Secrets & Token Rotation (Names Only — Never Commit Values)
 
 ### GitHub Repository Secrets (`amoakoh22/exness-bot → Settings → Secrets and variables → Actions`)
 | Secret Name | Purpose |
-| --- | --- |
+|---|---|
 | `EXNESS_MT5_LOGIN` | Exness Real `#…4937` MT5 login ID (masked in all logs) |
 | `EXNESS_MT5_PASSWORD` | Exness Real `#…4937` MT5 trading password (wiped from env right after `attach_mt5()`) |
 | `BOOM_TERMINAL_TOKEN` | Fine-grained GitHub PAT (`Contents: Read and write` scoped only to `amoakoh22/boom-terminal`) |
@@ -41,42 +93,31 @@
 
 ### External `cron-job.org` Token
 - Fine-grained GitHub PAT `cronjob-dispatch-trigger` (`Contents: Read and write` on `amoakoh22/exness-bot` and `amoakoh22/bg-prop-firm-guru`).
-- **Rotation due:** **2027-03-07** (90-day expiration). Regenerate on GitHub and update the `Authorization: Bearer ...` header in `cron-job.org` before that date.
+- **Rotation due:** **2027-03-07** (90-day expiry). Regenerate on GitHub and update `Authorization: Bearer ...` in `cron-job.org` before that date.
 
 ---
 
-## 3. Verified Live Milestones (as of 2026-12-07 04:15 UTC)
+## 6. Verification & Manual Operations
 
-- **Cloud MT5 login & history sync**: `sync_journal()` includes a `4 × 3s` retry loop + `+1 day` server-TZ buffer; caught up all missed closes into `research/trade_journal.jsonl` (132 trades, 65W/67L, 49.24% WR, net +$21.42) and refreshed `research/learn_weights.json`.
-- **Live cloud order execution**:
-  - `2026-12-07T01:35Z` (`run 47729782748`): `OPEN EURUSD SELL trend_pullback 0.01 fill=1.08205 sl=1.08316 tp=1.08047`
-  - `2026-12-07T03:35Z` (`run 47743159644`): `OPEN AUDUSD SELL trend_pullback 0.01 fill=0.65817 sl=0.65911 tp=0.65690`
-- **Unattended scheduled runs**: `cron-job.org` fired `repository_dispatch` automatically with `conclusion: success` at `03:45:05Z`, `04:00:03Z`, and `04:10:02Z`.
-- **CI & security**: Gitleaks secret scan, Bandit SAST (0 Medium/High), and 32 offline unit tests (`research/test_live_risk.py`, `tests/test_security.py`, `tests/test_cloud_runner.py`) all pass on `main`.
-- **Cloud dev environment**: `.agents/environment.json` auto-installs Linux dependencies (`yfinance`, `pandas`, `numpy`, `dukascopy_python`, `bandit`) and exports `BOOM_ROOT` in new cloud agent sessions.
+### Local / CI Verification Suite (36 Offline Unit Tests + Security)
+```bash
+python3 -m py_compile learn.py decide.py scan_multi.py boom_runner.py renko_live.py place_levels.py dashboard_build.py
+python3 -m unittest discover -s tests -v
+python3 research/test_live_risk.py
+bandit -ll -q learn.py decide.py scan_multi.py boom_runner.py renko_live.py
+```
 
----
-
-## 4. Standing Risk & Safety Rules (Unchanged — See `AGENTS.md`)
-
-- `0.01` lots only; max `~$2.00` spread-inclusive risk (never squeeze stops).
-- Hard stop equity `$14.00` (place nothing, notify Samuel).
-- Max `2` open positions on different symbols; fixed SL/TP only (no trailing, never move stops except one-time post-fill STOPFIX correction).
-- Skip spread `> 3 pips` FX or `> $1.50` gold; `±30 min` high-impact news block on new entries only.
-- Streak guard (`STREAK_ON=3`, `STREAK_MIN_SCORE=4.0`, `STREAK_COOL_H=2.0`).
-- Every close must hit `research/trade_journal.jsonl` and refresh `learn.py`.
-- Public log safety: `security_utils.mask_text(..., mask_balance=True)` redacts logins, passwords, tokens, tickets, balances, and URLs before printing.
-
----
-
-## 5. Manual Operations & Troubleshooting
-
-Trigger manual runs from GitHub Actions (**Actions → Exness Bot (Boom) Free Cloud 24/7 → Run workflow**) or CLI:
-
-- **Dry-run (no orders, no commits)**:
+### Manual Cloud Triggers
+- **Dry-run (no orders, no commits):**
   `gh workflow run boom-windows-cloud-247.yml --repo amoakoh22/exness-bot --ref main -f dry_run=true -f ignore_hours=true`
-- **Sync journal + dashboard only (no new orders)**:
+- **Sync journal + dashboard only:**
   `gh workflow run boom-windows-cloud-247.yml --repo amoakoh22/exness-bot --ref main -f dry_run=false -f ignore_hours=true -f sync_only=true`
-- **Live run right now**:
+- **Live run right now:**
   `gh workflow run boom-windows-cloud-247.yml --repo amoakoh22/exness-bot --ref main -f dry_run=false -f ignore_hours=false -f sync_only=false`
-- **Alternative MetaApi REST runner**: `boom_cloud_runner.py` + `.github/workflows/boom-cloud-247.yml` are preserved in the repo as a manual-only backup if a REST bridge is ever preferred over Windows MT5.
+
+### Next Priorities for Any Incoming Agent
+1. **Monitor `renko_fakeflip` (`EURJPY` 15p)** first live trades in `research/trade_journal.jsonl`.
+2. **Monitor `trend_pullback` probation** after `2026-12-17 07:12 UTC` (requires `raw_score >= 4.0 & sa > 0` + `ER10 >= 0.30 & ADX >= 22 & VR4 >= 1.05`).
+3. **Monitor `impulse`** (currently penalized `-1.5` by `learn.py` v2 at `ewPF 0.82`; will auto-quarantine if it drops further).
+4. **Optional polish:** Pass MT5 broker close timestamp (`dout.time`) to `journal_append.py` for exact close timestamps during catch-ups.
+5. **Rotate `cronjob-dispatch-trigger` PAT before `2027-03-07`.**

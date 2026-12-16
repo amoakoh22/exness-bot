@@ -1,24 +1,19 @@
-# Exness Bot (Boom) — Antigravity migration package
+# Exness Bot (Boom) — Autonomous Cloud FX Trading Bot
 
-This package moves **Exness Bot** from Grok Bot on the shared Linux box to a **Google Antigravity** project on Samuel's Windows PC, where MetaTrader 5 desktop is already installed and is controlled from his phone via Remote Control. One Antigravity project per bot. This folder is the Exness Bot project.
+**Live production repository** for Samuel Amoakoh's **Exness Real account #…4937 ("Boom")**, running 100% in the cloud (**$0/month**, zero local PC dependency) via GitHub Actions `windows-latest` + Exness MetaTrader 5 Python API + `cron-job.org` dispatch.
 
-**Do not treat this package as live.** The box still runs the live hourly routine against the Exness web terminal. Nothing in this folder was used to change, stop, or delete live scripts, journals, or routines.
+> **Incoming agents / fresh VM setup:** Read [`AGENTS.md`](AGENTS.md) and [`HANDOVER.md`](HANDOVER.md) first for the complete Dec 2026 live state, verified edge vs rejected research, cloud architecture, and verification commands.
 
 ## What this bot does
 
-Exness Bot autonomously trades Samuel's **Exness Real account #…4937**, nickname **Boom**, 24/7 during FX market hours. It owns trade direction, sizing within the fixed risk rules, and whether to take or skip a setup. Samuel steers only what needs a human: sign-in, 2FA, deposits, and similar.
+Exness Bot autonomously trades Samuel's **Exness Real account #…4937** during London + NY FX sessions (`07:00–20:59 UTC`) on a proven 4-pair whitelist (`EURUSD`, `AUDUSD`, `EURJPY`, `GBPJPY`). It owns trade direction, sizing within fixed risk rules (`0.01` lots, max `~$2.00` spread-inclusive risk, `$14` hard stop), and whether to take or skip a setup. Samuel steers only what needs a human: sign-in, 2FA, deposits, and PAT rotation.
 
-Every decision uses three legs:
+Every decision uses three legs + online Bayesian learning:
 
-1. **Fundamentals** — high-impact news from the Forex Factory calendar (public Faireconomy JSON mirror). A ±30-minute window blocks *new entries* only. Open trades ride through news with their fixed stop-loss and take-profit.
-2. **Technical** — playbooks in `scan_multi.py` plus a Volume Price Analysis (VPA, Anna Coulling) layer in `vpa.py` / `books_rules.py`.
+1. **Fundamentals** — high-impact news from the Forex Factory calendar (public Faireconomy JSON mirror). A ±30-minute window blocks *new entries* only. Open trades ride through news with fixed SL/TP.
+2. **Technical** — playbooks in `scan_multi.py` (`breakout`, `impulse`, regime-gated `trend_pullback` with `ER(10)/ADX/VR(4)`), Volume Price Analysis (VPA, Anna Coulling) in `vpa.py` / `books_rules.py`, and `EURJPY` 15p `renko_fakeflip` in `renko_live.py`.
 3. **Sentiment** — 24-hour changes in DXY (or UUP), VIX, SPY, gold, and EURUSD from Yahoo Finance, scored as USD-strong/weak and risk-on/off.
-
-It learns from every closed trade. `journal_append.py` writes the journal; `learn.py` refreshes live playbook and symbol weights that `decide.py` applies on the next scan.
-
-**Execution today (box):** the MT5 *web* terminal at https://my.exness.com/webtrading/, driven by a browser agent (computerUse) that types 0.01-lot orders with fixed SL/TP.
-
-**Execution on the PC (target):** the already-installed **MT5 desktop** terminal, ideally via the Windows-only `MetaTrader5` Python package, so orders are placed by code rather than screen-clicking. Login should attach to the already-running, already-signed-in terminal. Never hardcode the account password.
+4. **Online Bayesian Learning (`learn.py` v2)** — Exponentially-Weighted Moving Expectancy (`half_life=10`), Beta(2,2) posterior, PF-based scoring, and Page-Hinkley CUSUM drift quarantine (`72h` block → probation) enforced in `decide.py` alongside `MIN_TAKE_SCORE = 3.5`.
 
 ## Deployment status (100% Cloud, live since 7 Dec 2026)
 

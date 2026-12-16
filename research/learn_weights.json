@@ -15,17 +15,17 @@
    "score_adj": -1.5
   },
   "breakout": {
-   "n": 26,
-   "wins": 15,
-   "winrate": 0.577,
-   "avg_pnl": 0.49,
-   "ew_avg": 0.774,
-   "ew_pf": 3.45,
-   "wr_post": 0.615,
+   "n": 27,
+   "wins": 16,
+   "winrate": 0.593,
+   "avg_pnl": 0.52,
+   "ew_avg": 0.826,
+   "ew_pf": 3.84,
+   "wr_post": 0.636,
    "ph_drop": 0.0,
    "quarantined": false,
    "quarantine_hours": 72.0,
-   "last_ts": "2026-12-16T14:47:17Z",
+   "last_ts": "2026-12-16T16:02:11Z",
    "score_adj": 1.0
   },
   "impulse": {
@@ -143,17 +143,17 @@
    "score_adj": -1.5
   },
   "AUDUSD": {
-   "n": 42,
-   "wins": 23,
-   "winrate": 0.548,
-   "avg_pnl": 0.26,
-   "ew_avg": 0.122,
-   "ew_pf": 1.22,
-   "wr_post": 0.478,
-   "ph_drop": 1.05,
+   "n": 43,
+   "wins": 24,
+   "winrate": 0.558,
+   "avg_pnl": 0.29,
+   "ew_avg": 0.215,
+   "ew_pf": 1.42,
+   "wr_post": 0.507,
+   "ph_drop": 0.05,
    "quarantined": false,
    "quarantine_hours": 72.0,
-   "last_ts": "2026-12-11T08:47:40Z",
+   "last_ts": "2026-12-16T16:02:11Z",
    "score_adj": 0.5
   },
   "NZDUSD": {
@@ -228,5 +228,5 @@
   }
  },
  "version": 2,
- "updated": "2026-12-16T14:47:17+00:00"
+ "updated": "2026-12-16T16:02:11+00:00"
 }

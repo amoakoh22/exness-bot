@@ -1013,5 +1013,20 @@
   "lots": 0.01,
   "score": 8.25,
   "note": "decide.py score 8.25 broke 20h low 0.64115; risk ~$0.89"
+ },
+ "166716542": {
+  "sym": "EURJPY",
+  "side": "SELL",
+  "play": "breakout",
+  "ticket": "166716542",
+  "entry_time": "2026-12-16T11:12:31Z",
+  "fill": 173.517,
+  "orig_sl": 173.672,
+  "orig_tp": 173.266,
+  "post_fill_sl": 173.672,
+  "post_fill_tp": 173.266,
+  "lots": 0.01,
+  "score": 6.75,
+  "note": "decide.py score 6.75 broke 20h low 173.58200; risk ~$0.96"
  }
 }

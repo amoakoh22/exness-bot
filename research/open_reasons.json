@@ -1028,5 +1028,20 @@
   "lots": 0.01,
   "score": 6.75,
   "note": "decide.py score 6.75 broke 20h low 173.58200; risk ~$0.96"
+ },
+ "166827991": {
+  "sym": "GBPJPY",
+  "side": "SELL",
+  "play": "impulse",
+  "ticket": "166827991",
+  "entry_time": "2026-12-16T14:47:44Z",
+  "fill": 206.671,
+  "orig_sl": 206.904,
+  "orig_tp": 206.345,
+  "post_fill_sl": 206.898,
+  "post_fill_tp": 206.339,
+  "lots": 0.01,
+  "score": 4.75,
+  "note": "decide.py score 4.75 ATR expanding down; risk ~$1.40"
  }
 }

@@ -998,5 +998,20 @@
   "lots": 0.01,
   "score": 6.0,
   "note": "decide.py score 6.0 broke 20h low 207.37300; risk ~$1.28"
+ },
+ "166642261": {
+  "sym": "AUDUSD",
+  "side": "SELL",
+  "play": "breakout",
+  "ticket": "166642261",
+  "entry_time": "2026-12-16T08:12:25Z",
+  "fill": 0.6402100000000001,
+  "orig_sl": 0.6411,
+  "orig_tp": 0.63877,
+  "post_fill_sl": 0.6411,
+  "post_fill_tp": 0.63877,
+  "lots": 0.01,
+  "score": 8.25,
+  "note": "decide.py score 8.25 broke 20h low 0.64115; risk ~$0.89"
  }
 }

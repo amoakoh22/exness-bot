@@ -1058,5 +1058,20 @@
   "lots": 0.01,
   "score": 8.25,
   "note": "decide.py score 8.25 broke 20h low 1.06860; risk ~$0.95"
+ },
+ "167070783": {
+  "sym": "EURJPY",
+  "side": "SELL",
+  "play": "trend_pullback",
+  "ticket": "167070783",
+  "entry_time": "2026-12-17T08:02:28Z",
+  "fill": 173.168,
+  "orig_sl": 173.322,
+  "orig_tp": 172.961,
+  "post_fill_sl": 173.322,
+  "post_fill_tp": 172.961,
+  "lots": 0.01,
+  "score": 4.0,
+  "note": "decide.py score 4.0 4H/1H down pullback (ER=0.46 ADX=49 VR=1.07); risk ~$0.95"
  }
 }

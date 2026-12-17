@@ -1,17 +1,17 @@
 {
  "play": {
   "trend_pullback": {
-   "n": 63,
+   "n": 64,
    "wins": 28,
-   "winrate": 0.444,
-   "avg_pnl": -0.04,
-   "ew_avg": -0.344,
-   "ew_pf": 0.62,
-   "wr_post": 0.36,
-   "ph_drop": 12.98,
+   "winrate": 0.438,
+   "avg_pnl": -0.05,
+   "ew_avg": -0.385,
+   "ew_pf": 0.58,
+   "wr_post": 0.343,
+   "ph_drop": 13.89,
    "quarantined": true,
    "quarantine_hours": 72.0,
-   "last_ts": "2026-12-14T07:12:15Z",
+   "last_ts": "2026-12-17T08:47:19Z",
    "score_adj": -1.5
   },
   "breakout": {
@@ -199,18 +199,18 @@
    "score_adj": 0.5
   },
   "EURJPY": {
-   "n": 15,
+   "n": 16,
    "wins": 8,
-   "winrate": 0.533,
-   "avg_pnl": 0.43,
-   "ew_avg": 0.383,
-   "ew_pf": 1.59,
-   "wr_post": 0.521,
-   "ph_drop": 0.32,
+   "winrate": 0.5,
+   "avg_pnl": 0.34,
+   "ew_avg": 0.25,
+   "ew_pf": 1.37,
+   "wr_post": 0.483,
+   "ph_drop": 1.23,
    "quarantined": false,
    "quarantine_hours": 72.0,
-   "last_ts": "2026-12-16T14:47:17Z",
-   "score_adj": 1.0
+   "last_ts": "2026-12-17T08:47:19Z",
+   "score_adj": 0.5
   },
   "XAUUSD": {
    "n": 1,
@@ -228,5 +228,5 @@
   }
  },
  "version": 2,
- "updated": "2026-12-17T08:02:13+00:00"
+ "updated": "2026-12-17T08:47:19+00:00"
 }

@@ -1073,5 +1073,20 @@
   "lots": 0.01,
   "score": 4.0,
   "note": "decide.py score 4.0 4H/1H down pullback (ER=0.46 ADX=49 VR=1.07); risk ~$0.95"
+ },
+ "167600495": {
+  "sym": "GBPJPY",
+  "side": "BUY",
+  "play": "breakout",
+  "ticket": "167600495",
+  "entry_time": "2026-12-18T13:17:38Z",
+  "fill": 206.76700000000002,
+  "orig_sl": 206.491,
+  "orig_tp": 207.228,
+  "post_fill_sl": 206.491,
+  "post_fill_tp": 207.228,
+  "lots": 0.01,
+  "score": 6.0,
+  "note": "decide.py score 6.0 broke 20h high 206.73199; risk ~$1.71"
  }
 }

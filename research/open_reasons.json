@@ -1103,5 +1103,20 @@
   "lots": 0.01,
   "score": 6.25,
   "note": "decide.py score 6.25 broke 20h high 172.98801; risk ~$1.02"
+ },
+ "168340459": {
+  "sym": "EURUSD",
+  "side": "BUY",
+  "play": "breakout",
+  "ticket": "168340459",
+  "entry_time": "2026-12-21T14:02:28Z",
+  "fill": 1.07158,
+  "orig_sl": 1.07072,
+  "orig_tp": 1.07302,
+  "post_fill_sl": 1.07072,
+  "post_fill_tp": 1.07302,
+  "lots": 0.01,
+  "score": 7.25,
+  "note": "decide.py score 7.25 broke 20h high 1.07147; risk ~$0.86"
  }
 }

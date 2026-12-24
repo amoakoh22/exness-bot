@@ -1118,5 +1118,20 @@
   "lots": 0.01,
   "score": 7.25,
   "note": "decide.py score 7.25 broke 20h high 1.07147; risk ~$0.86"
+ },
+ "169684344": {
+  "sym": "AUDUSD",
+  "side": "BUY",
+  "play": "impulse",
+  "ticket": "169684344",
+  "entry_time": "2026-12-24T16:12:32Z",
+  "fill": 0.6518900000000001,
+  "orig_sl": 0.651,
+  "orig_tp": 0.65317,
+  "post_fill_sl": 0.651,
+  "post_fill_tp": 0.65317,
+  "lots": 0.01,
+  "score": 5.25,
+  "note": "decide.py score 5.25 ATR expanding up; risk ~$0.89"
  }
 }

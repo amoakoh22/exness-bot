@@ -1133,5 +1133,20 @@
   "lots": 0.01,
   "score": 5.25,
   "note": "decide.py score 5.25 ATR expanding up; risk ~$0.89"
+ },
+ "170372572": {
+  "sym": "EURJPY",
+  "side": "BUY",
+  "play": "breakout",
+  "ticket": "170372572",
+  "entry_time": "2026-12-28T08:12:32Z",
+  "fill": 173.911,
+  "orig_sl": 173.741,
+  "orig_tp": 174.173,
+  "post_fill_sl": 173.746,
+  "post_fill_tp": 174.178,
+  "lots": 0.01,
+  "score": 6.5,
+  "note": "decide.py score 6.5 broke 20h high 173.86400; risk ~$1.01"
  }
 }

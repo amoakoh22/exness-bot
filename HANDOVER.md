@@ -1,6 +1,6 @@
 # Exness Bot (Boom) — Full Technical & Quant Handover
 
-**Last updated:** 2026-12-16 22:47 UTC (Africa/Accra, UTC+0)
+**Last updated:** 2026-12-28 18:35 UTC (Africa/Accra, UTC+0)
 **Status:** Live, autonomous, 100% cloud-hosted (**$0/month**, zero local PC dependency)
 **Repositories:**
 - Bot, decision engine & research: `amoakoh22/exness-bot` (`main`)
@@ -11,14 +11,20 @@
 
 ---
 
-## 1. Live Ledger Snapshot (as of 2026-12-16 22:32 UTC)
+## 1. Live Ledger Snapshot (as of 2026-12-28 17:17 UTC)
 
 - **Account:** Exness Real `#…4937` ("Boom", server `Exness-MT5Real30`, hard stop equity `$14.00`, `0.01` lots fixed).
-- **Lifetime Realized Net P&L (`162` trades):** **+$21.84** (`77W / 85L`, `47.5% WR`, **PF `1.23`**, expectancy **+$0.135/trade**, avg win `+$1.51`, avg loss `-$1.11`, max DD `$14.28`).
-- **Peak Cumulative P&L:** **+$25.11** (Nov 23, 2026, trade #115).
-- **7-Day Realized P&L:** **+$8.79** (today Dec 16: **+$3.68**, `3W / 1L`).
-- **Estimated Balance / Equity:** **~$41.89** / **~$41.95** (`~$20.05` starting baseline + `+$21.84` realized; exact MT5 balance is redacted in public logs/JSON via `mask_balance=True`).
-- **Open Position (`1/2` slots):** `EURUSD SELL` (`breakout`, `0.01` lots) opened `16:31 UTC` at `1.06742`, floating `+$0.06`, fixed SL `1.06837` / TP `1.06583`.
+- **Lifetime Realized Net P&L (`169` trades):** **+$12.95** (`77W / 92L`, `45.6% WR`, **PF `1.13`**, expectancy **+$0.077/trade**, avg win `+$1.51`, avg loss `-$1.12`, max DD `$14.28`, streak: `8L`).
+- **Peak Cumulative P&L:** **+$25.11** (Nov 23, 2026, trade #115 — `-$12.16` / `-48.4%` drawdown from peak).
+- **Estimated Balance / Equity:** **~$33.00** (`~$20.05` starting baseline + `+$12.95` realized; `0/2` open positions).
+- **Dec 28 Forensic Autopsy & Autonomous Fixes Shipped:**
+  - `BUY` lost on **8/8 pairs** (`17W/37L`, `-$14.07`, PF `0.65`) while `SELL` earned `+$27.02` (`52.2% WR`, PF `1.43`) during Jun–Dec's 6-month downtrend (`EURUSD -6.2%`, `AUDUSD -6.2%`, `EURJPY -6.0%`, `GBPJPY -2.7%`).
+  - Two weekend/holiday holds (`GBPJPY -$1.85`, `AUDUSD -$2.39` with `$1.50` gap slippage past `$0.89` SL) cost `-$4.24` (35% of drawdown).
+  - **Shipped (offline 180d + live verified, `research/dec28_macro_weekend_sim.py`):**
+    1. Strictly causal completed-day **`1D` Macro Trend Gate** (`scan_multi.py` + `decide.py`): blocks counter-`1D EMA20` entries on `breakout`, `impulse`, `trend_pullback` (and counter-`1D EMA20/50` on `trend_pullback`). Live counterfactual: `PF 1.13 → 1.57`, `+$12.95 → +$25.64`; 180d regime-gated `TP`: `PF 1.22 (+$4.13) → PF 2.02 (+$10.77, 60.0% WR, DD $3.52)`; cuts counter-trend `breakout` losses by 65% and `impulse` by 56%.
+    2. **Friday `>= 12:00 UTC` entry cutoff** (`decide.py`): 180d `PF 0.88 → 0.92`, `DD $103.35 → $76.05`, `0/3 → 2/3` regimes.
+    3. **Friday `>= 20:00 UTC` pre-weekend flatten** (`boom_runner.py`): closes open trades cleanly before market close to kill weekend gap slippage past `$2.00`.
+    4. **Kept `impulse` (NOT blindly cut):** Removing `impulse` hurt 180d portfolio (`-$44.33 → -$54.03`; with BayesPH `+$10.12 → -$2.58`); `1D` macro filter + BayesPH handles it cleanly.
 
 ---
 

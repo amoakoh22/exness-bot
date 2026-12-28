@@ -241,8 +241,27 @@ print(f'STREAK {STREAK} (guard {"ON" if STREAK >= STREAK_ON else "off"}; '
 # - Playbooks cut: mean_revert (0% WR, -$1.29); breakout requires score >= 4.0 (45% WR, PF 1.14).
 ALLOWED_SYMS = {'EURUSD', 'AUDUSD', 'EURJPY', 'GBPJPY'}
 ACTIVE_UTC_HOURS = range(7, 21)  # London (07-12 UTC) + NY (13-20 UTC) only
+FRIDAY_CUTOFF_HOUR = 12          # Block new entries Fri >= 12:00 UTC (180d sim: +$25.70 saved, DD -$27.30, 0/3 -> 2/3 regimes)
+D1_FILTER_PLAYS = {'trend_pullback', 'breakout', 'impulse'}
 BLOCKED_PLAYS = {'mean_revert'}
 BREAKOUT_MIN_SCORE = 4.0
+
+
+def check_macro_and_weekend(cand, now_utc):
+    """Return list of blocker strings for Friday cutoff and completed-day 1D macro alignment."""
+    blockers = []
+    if now_utc.weekday() == 4 and now_utc.hour >= FRIDAY_CUTOFF_HOUR:
+        blockers.append(f'friday gap guard ({now_utc.hour:02d}Z >= {FRIDAY_CUTOFF_HOUR:02d}Z cutoff)')
+    play = cand.get('play')
+    if play in D1_FILTER_PLAYS:
+        exp_dir = 'UP' if cand.get('sig') == 'BUY' else 'DOWN'
+        d1_t = cand.get('d1_trend')
+        d1_et = cand.get('d1_ema_trend')
+        if d1_t in ('UP', 'DOWN') and d1_t != exp_dir:
+            blockers.append(f'counter-1D macro trend ({cand.get("sig")} vs D1={d1_t})')
+        elif play == 'trend_pullback' and d1_et in ('UP', 'DOWN') and d1_et != exp_dir:
+            blockers.append(f'counter-1D EMA20/50 trend ({cand.get("sig")} vs D1_EMA={d1_et})')
+    return blockers
 
 
 def ccy_exposures(sym, side):
@@ -267,6 +286,7 @@ for r in cands:
         reason.append(f"profit-first symbol kill-switch ({r['sym']} cut)")
     if NOW.hour not in ACTIVE_UTC_HOURS:
         reason.append(f"session block ({NOW.hour:02d}Z outside London/NY 07-20Z)")
+    reason.extend(check_macro_and_weekend(r, NOW))
     if r['play'] in BLOCKED_PLAYS:
         reason.append(f"playbook kill-switch ({r['play']} cut)")
     if r['sym'] in COOL_SYMS:

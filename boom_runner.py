@@ -38,6 +38,7 @@ HARD_STOP_EQUITY = 14.0
 DAILY_LOSS_CAP = -1.50       # Hard daily realized loss stop (UTC day): 2 small losses halt new entries until 00:00 UTC next day
 EQUITY_DD_LOCK_PCT = 0.15    # 15% drawdown from peak equity -> throttle to 1 slot + score >= 4.5 until recovery
 LOCK_MIN_SCORE = 4.5
+WEEKEND_FLATTEN_HOUR = 20    # Friday >= 20:00 UTC: close open positions before market close to prevent weekend gap slippage
 MAX_OPEN_SLOTS = 2
 LOTS = 0.01
 
@@ -509,6 +510,51 @@ def publish_dashboard(now: dt.datetime, status: str, events: list[str], snap: di
         log(f"DASHBOARD_WARN: {ex}")
 
 
+def close_open_positions_before_weekend(now: dt.datetime, positions: list, dry_run: bool) -> tuple[list[str], bool]:
+    """Close open positions on Friday >= WEEKEND_FLATTEN_HOUR UTC to prevent weekend gap slippage.
+
+    Strictly a weekend-close protection flatten — never moves or trails stops during the week.
+    Returns (event_messages, triggered_bool).
+    """
+    if now.weekday() != 4 or now.hour < WEEKEND_FLATTEN_HOUR or not positions:
+        return [], False
+    msgs: list[str] = []
+    for p in positions:
+        sym = strip_suffix(p.symbol)
+        is_buy = p.type == mt5.POSITION_TYPE_BUY
+        side_label = "BUY" if is_buy else "SELL"
+        if dry_run:
+            msgs.append(f"WOULD_FLATTEN_WEEKEND {sym} {side_label} {p.volume} ticket={security_utils.mask_id(p.ticket)}")
+            continue
+        bid, ask = get_live_tick(p.symbol)
+        if bid is None:
+            msgs.append(f"FLATTEN_WEEKEND_FAIL {sym}: no live tick")
+            continue
+        sinfo = mt5.symbol_info(p.symbol)
+        if sinfo is None:
+            msgs.append(f"FLATTEN_WEEKEND_FAIL {sym}: symbol_info None")
+            continue
+        close_req = {
+            "action": mt5.TRADE_ACTION_DEAL,
+            "symbol": p.symbol,
+            "position": p.ticket,
+            "volume": float(p.volume),
+            "type": mt5.ORDER_TYPE_SELL if is_buy else mt5.ORDER_TYPE_BUY,
+            "price": bid if is_buy else ask,
+            "deviation": 30,
+            "magic": magic_number(),
+            "comment": "boom:wknd_flat",
+            "type_time": mt5.ORDER_TIME_GTC,
+            "type_filling": filling_mode_for(sinfo),
+        }
+        res = mt5.order_send(close_req)
+        if res is None or res.retcode != mt5.TRADE_RETCODE_DONE:
+            msgs.append(f"FLATTEN_WEEKEND_FAIL {sym} {side_label}: retcode={getattr(res, 'retcode', None)} {getattr(res, 'comment', '')}")
+        else:
+            msgs.append(f"FLATTEN_WEEKEND {sym} {side_label} {p.volume} @ {getattr(res, 'price', close_req['price'])} pnl={round(float(getattr(p, 'profit', 0.0)), 2):+.2f}")
+    return msgs, True
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true", help="Run full pipeline without placing orders or mutating journal")
@@ -543,6 +589,17 @@ def main() -> int:
         log(f"ACCOUNT bal=${balance:.2f} eq=${equity:.2f} open={len(positions)} ({sorted(open_syms) or '-'})")
 
         events.extend(sync_journal(args.dry_run))
+
+        wknd_msgs, wknd_triggered = close_open_positions_before_weekend(now, positions, args.dry_run)
+        if wknd_msgs:
+            for wm in wknd_msgs:
+                log(wm)
+                events.append(wm)
+            if wknd_triggered and not args.dry_run:
+                time.sleep(1.5)
+                events.extend(sync_journal(False))
+                positions = mt5.positions_get() or []
+                open_syms = {strip_suffix(p.symbol) for p in positions}
 
         def _ccy_exps(sym_name: str, side_name: str) -> set[tuple[str, int]]:
             sd = 1 if side_name == "BUY" else -1

@@ -29,17 +29,17 @@
    "score_adj": 0.5
   },
   "impulse": {
-   "n": 9,
-   "wins": 3,
-   "winrate": 0.333,
-   "avg_pnl": -0.33,
-   "ew_avg": -0.452,
-   "ew_pf": 0.52,
-   "wr_post": 0.374,
-   "ph_drop": 4.72,
+   "n": 10,
+   "wins": 4,
+   "winrate": 0.4,
+   "avg_pnl": -0.17,
+   "ew_avg": -0.22,
+   "ew_pf": 0.73,
+   "wr_post": 0.432,
+   "ph_drop": 3.84,
    "quarantined": true,
    "quarantine_hours": 72.0,
-   "last_ts": "2026-12-27T22:12:08Z",
+   "last_ts": "2026-12-31T12:47:14Z",
    "score_adj": -1.5
   },
   "mean_revert": {
@@ -185,18 +185,18 @@
    "score_adj": -1.5
   },
   "EURUSD": {
-   "n": 39,
-   "wins": 19,
-   "winrate": 0.487,
-   "avg_pnl": 0.26,
-   "ew_avg": 0.06,
-   "ew_pf": 1.1,
-   "wr_post": 0.407,
-   "ph_drop": 2.59,
+   "n": 40,
+   "wins": 20,
+   "winrate": 0.5,
+   "avg_pnl": 0.29,
+   "ew_avg": 0.147,
+   "ew_pf": 1.26,
+   "wr_post": 0.442,
+   "ph_drop": 1.71,
    "quarantined": false,
    "quarantine_hours": 72.0,
-   "last_ts": "2026-12-21T14:32:17Z",
-   "score_adj": 0.0
+   "last_ts": "2026-12-31T12:47:14Z",
+   "score_adj": 0.5
   },
   "EURJPY": {
    "n": 18,
@@ -228,5 +228,5 @@
   }
  },
  "version": 2,
- "updated": "2026-12-28T09:12:19+00:00"
+ "updated": "2026-12-31T12:47:14+00:00"
 }

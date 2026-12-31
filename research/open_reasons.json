@@ -1163,5 +1163,20 @@
   "lots": 0.01,
   "score": 5.0,
   "note": "decide.py score 5.0 ATR expanding down (D1=DOWN); risk ~$0.86"
+ },
+ "171712516": {
+  "sym": "EURUSD",
+  "side": "SELL",
+  "play": "breakout",
+  "ticket": "171712516",
+  "entry_time": "2026-12-31T16:47:39Z",
+  "fill": 1.0552300000000001,
+  "orig_sl": 1.05629,
+  "orig_tp": 1.05342,
+  "post_fill_sl": 1.05629,
+  "post_fill_tp": 1.05342,
+  "lots": 0.01,
+  "score": 7.75,
+  "note": "decide.py score 7.75 broke 20h low 1.05619 (D1=DOWN); risk ~$1.06"
  }
 }
